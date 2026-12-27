@@ -565,27 +565,80 @@ input:disabled {
 }
 
 .flow-node rect {
-  transition: stroke 150ms ease, fill 150ms ease;
+  transition: stroke 160ms ease, fill 160ms ease;
 }
 
-.flow-node:hover rect {
-  stroke: var(--teal);
-}
-
-.flow-edge {
+.flow-track {
   fill: none;
-  stroke: #cfd6dc;
-  stroke-width: 2;
-  transition: stroke 160ms ease, stroke-width 160ms ease, opacity 160ms ease;
+  stroke: #d7dfe5;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
-.flow-edge.is-active {
-  stroke: var(--teal);
+.flow-dash {
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-dasharray: 7 13;
+  animation: flow-move 1.2s linear infinite;
+}
+
+.flow-dash.is-emerald {
+  stroke: #10b981;
+}
+
+.flow-dash.is-amber {
+  stroke: #e09622;
+}
+
+.flow-dash.is-cyan {
+  stroke: #0ea5e9;
+}
+
+.flow-dash.is-fast {
+  stroke-width: 2.6;
+}
+
+.flow-dim {
+  opacity: 0.25;
+  transition: opacity 160ms ease;
+}
+
+.flow-bright .flow-dash {
   stroke-width: 2.5;
 }
 
-.flow-edge.is-dim {
-  opacity: 0.35;
+@keyframes flow-move {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.flow-eq-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: eq-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes eq-pulse {
+  0%, 100% {
+    transform: scaleY(0.75);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleY(1.08);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-dash,
+  .flow-eq-bar {
+    animation: none !important;
+  }
 }
 
 /* Badges */

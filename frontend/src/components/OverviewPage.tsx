@@ -140,33 +140,50 @@ export function OverviewPage({
           </div>
           <div className="flow-svg-wrap">
             <svg viewBox="0 0 740 248" className="flow-svg" aria-label="Data pipeline lineage diagram">
-              {/* Edges: Sources -> Hub */}
+              <defs>
+                <filter id="cohortGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#10b981" floodOpacity="0.28" />
+                </filter>
+              </defs>
+
+              {/* Edges: Sources -> Hub (base track + animated flowing dashes) */}
               {getTableOrder.map((name, i) => {
                 const y = flowY[i]
                 const active = hovered === name
                 const dim = hovered !== null && !active
+                const hasFlag = (dataset?.tables[name].rejected.count ?? 0) > 0
+                const d = `M 148 ${y} C 194 ${y}, 190 124, 232 124`
                 return (
-                  <path
-                    key={`e-in-${name}`}
-                    d={`M 148 ${y} C 194 ${y}, 190 124, 232 124`}
-                    className={`flow-edge ${active ? 'is-active' : dim ? 'is-dim' : ''}`}
-                  />
+                  <g key={`e-in-${name}`} className={dim ? 'flow-dim' : ''}>
+                    <path d={d} className="flow-track" />
+                    <path
+                      d={d}
+                      className={`flow-dash ${hasFlag ? 'is-amber' : 'is-emerald'} ${active ? 'is-fast' : ''}`}
+                      style={{ animationDuration: `${active ? 0.55 : 1.15 + i * 0.12}s` }}
+                    />
+                  </g>
                 )
               })}
 
               {/* Edges: Hub -> DuckDB / Privacy */}
-              <path
-                d="M 384 124 C 414 124, 412 80, 444 80"
-                className={`flow-edge ${hovered ? 'is-active' : ''}`}
-              />
-              <path
-                d="M 384 124 C 414 124, 412 168, 444 168"
-                className={`flow-edge ${hovered ? 'is-active' : ''}`}
-              />
+              <g className={hovered ? 'flow-bright' : ''}>
+                <path d="M 384 124 C 414 124, 412 80, 444 80" className="flow-track" />
+                <path d="M 384 124 C 414 124, 412 80, 444 80" className="flow-dash is-emerald" />
+              </g>
+              <g className={hovered ? 'flow-bright' : ''}>
+                <path d="M 384 124 C 414 124, 412 168, 444 168" className="flow-track" />
+                <path d="M 384 124 C 414 124, 412 168, 444 168" className="flow-dash is-cyan" style={{ animationDelay: '-0.35s' }} />
+              </g>
 
               {/* Edges: DuckDB / Privacy -> Output */}
-              <path d="M 594 80 C 618 80, 616 124, 632 124" className="flow-edge" />
-              <path d="M 594 168 C 618 168, 616 124, 632 124" className="flow-edge" />
+              <g>
+                <path d="M 594 80 C 618 80, 616 124, 632 124" className="flow-track" />
+                <path d="M 594 80 C 618 80, 616 124, 632 124" className="flow-dash is-emerald" style={{ animationDelay: '-0.5s' }} />
+              </g>
+              <g>
+                <path d="M 594 168 C 618 168, 616 124, 632 124" className="flow-track" />
+                <path d="M 594 168 C 618 168, 616 124, 632 124" className="flow-dash is-cyan" style={{ animationDelay: '-0.2s' }} />
+              </g>
 
               {/* Left: 4 Source CSV Nodes */}
               {getTableOrder.map((name, i) => {
@@ -196,21 +213,37 @@ export function OverviewPage({
                       y={y - 21}
                       width="142"
                       height="42"
-                      rx="8"
-                      fill={isHov ? '#f5faf9' : '#fbfaf7'}
-                      stroke={isHov ? '#1c7c72' : hasFlag ? '#e8cfa0' : '#dfdcd3'}
+                      rx="9"
+                      fill={hasFlag ? '#fffcf4' : '#f7f9fb'}
+                      stroke={isHov ? (hasFlag ? '#d97706' : '#10b981') : hasFlag ? '#edd29c' : '#d8e0e6'}
                       strokeWidth="1.2"
                     />
-                    <rect x="15" y={y - 11} width="18" height="22" rx="3" fill="#ffffff" stroke="#d0cbc0" strokeWidth="1" />
-                    <text x="24" y={y + 3} fontSize="6.5" fontFamily="monospace" fontWeight="700" textAnchor="middle" fill="#6e7884">
+                    <rect
+                      x="14"
+                      y={y - 11}
+                      width="20"
+                      height="22"
+                      rx="5"
+                      fill={hasFlag ? '#fef3c7' : '#d1fae5'}
+                      stroke={hasFlag ? '#f59e0b' : '#34d399'}
+                      strokeWidth="0.7"
+                    />
+                    <text
+                      x="24"
+                      y={y + 3}
+                      fontSize="6.5"
+                      fontFamily="monospace"
+                      fontWeight="700"
+                      textAnchor="middle"
+                      fill={hasFlag ? '#b45309' : '#047857'}
+                    >
                       CSV
                     </text>
-                    <text x="41" y={y - 3} fontSize="11" fontFamily="monospace" fontWeight="600" fill="#161d24">
+                    <text x="41" y={y - 3} fontSize="10.8" fontFamily="monospace" fontWeight="600" fill="#161d24">
                       {name}.csv
                     </text>
-                    <text x="41" y={y + 11} fontSize="10" fontFamily="monospace" fill={hasFlag ? '#a66412' : '#6e7884'}>
-                      {cnt !== undefined && cnt !== null ? fmtShort(cnt) : '—'}
-                      {hasFlag ? ' · flagged' : ''}
+                    <text x="41" y={y + 11} fontSize="9.8" fontFamily="monospace" fill={hasFlag ? '#c2740e' : '#64748b'}>
+                      {cnt !== undefined && cnt !== null ? fmtShort(cnt) : '—'} · {hasFlag ? 'flagged' : 'verified'}
                     </text>
                   </g>
                 )
@@ -230,59 +263,61 @@ export function OverviewPage({
                   }
                 }}
               >
-                <rect x="232" y="92" width="152" height="64" rx="11" fill="#ffffff" stroke="#d0cbc0" strokeWidth="1.3" />
+                <rect x="232" y="92" width="152" height="64" rx="12" fill="#f7f9fb" stroke="#d5dde4" strokeWidth="1.3" />
                 <text x="247" y="116" fontSize="11.5" fontWeight="650" fill="#161d24">
                   Ingestion &amp; Checks
                 </text>
-                <text x="247" y="132" fontSize="10" fontFamily="monospace" fill="#1b6b57">
+                <text x="247" y="132" fontSize="10" fontFamily="monospace" fill="#059669">
                   {validPct !== null ? `${validPct.toFixed(2)}% accepted` : 'Awaiting run'}
                 </text>
-                {/* Real stage duration mini bars */}
-                {[22, 16, 26, 38, 19, 29].map((h, idx) => (
+                {/* Animated subtle signal bars */}
+                {[18, 24, 30, 38, 32].map((h, idx) => (
                   <rect
                     key={idx}
-                    x={338 + idx * 5.5}
-                    y={144 - h * 0.45}
-                    width="3.2"
-                    height={h * 0.45}
-                    rx="1.5"
-                    fill={idx === 3 ? '#1c7c72' : '#cbd4d8'}
+                    x={338 + idx * 6.5}
+                    y={146 - h * 0.55}
+                    width="3.6"
+                    height={h * 0.55}
+                    rx="1.8"
+                    fill={idx >= 3 ? '#10b981' : '#5eead4'}
+                    className="flow-eq-bar"
+                    style={{ animationDelay: `${idx * 0.18}s` }}
                   />
                 ))}
               </g>
 
               {/* Branch 1: DuckDB Engine */}
               <g className="flow-node" onClick={() => onNavigate('autopilot')}>
-                <rect x="444" y="54" width="150" height="52" rx="10" fill="#ffffff" stroke="#d0cbc0" strokeWidth="1.2" />
-                <circle cx="462" cy="76" r="8" fill="#161d24" />
-                <circle cx="462" cy="76" r="2.8" fill="#ffffff" />
-                <text x="477" y="75" fontSize="11" fontWeight="650" fill="#161d24">
+                <rect x="444" y="54" width="150" height="52" rx="11" fill="#f7f9fb" stroke="#d5dde4" strokeWidth="1.2" />
+                <circle cx="462" cy="80" r="8.5" fill="#d1fae5" stroke="#10b981" strokeWidth="1.4" />
+                <circle cx="462" cy="80" r="2.8" fill="#059669" />
+                <text x="477" y="77" fontSize="11" fontWeight="650" fill="#161d24">
                   DuckDB Local
                 </text>
-                <text x="477" y="89" fontSize="9.5" fill="#6e7884">
+                <text x="477" y="91" fontSize="9.5" fill="#64748b">
                   Minimized store
                 </text>
-                <text x="519" y="121" fontSize="9.5" fontFamily="monospace" textAnchor="middle" fill="#6e7884">
+                <text x="519" y="122" fontSize="9.5" fontFamily="monospace" textAnchor="middle" fill="#64748b">
                   {throughput}
                 </text>
               </g>
 
               {/* Branch 2: Privacy Guard */}
               <g className="flow-node" onClick={() => onNavigate('privacy')}>
-                <rect x="444" y="142" width="150" height="52" rx="10" fill="#ffffff" stroke="#d0cbc0" strokeWidth="1.2" />
+                <rect x="444" y="142" width="150" height="52" rx="11" fill="#f0f9ff" stroke="#7dd3fc" strokeWidth="1.2" />
                 <path
-                  d="M462 158 L455 161 V166.5 C455 170.5 458 173.8 462 175 C466 173.8 469 170.5 469 166.5 V161 Z"
-                  fill="#e5f3f0"
-                  stroke="#1c7c72"
+                  d="M462 159 L455 162 V167.5 C455 171.5 458 174.8 462 176 C466 174.8 469 171.5 469 167.5 V162 Z"
+                  fill="#e0f2fe"
+                  stroke="#0284c7"
                   strokeWidth="1.3"
                 />
-                <text x="477" y="164" fontSize="11" fontWeight="650" fill="#161d24">
+                <text x="477" y="165" fontSize="11" fontWeight="650" fill="#161d24">
                   Privacy Guard
                 </text>
-                <text x="477" y="178" fontSize="9.5" fill="#6e7884">
-                  k ≥ 10 · overlap ledger
+                <text x="477" y="179" fontSize="9.5" fontFamily="monospace" fill="#0284c7">
+                  k ≥ 10 · overlap
                 </text>
-                <text x="519" y="210" fontSize="9.5" textAnchor="middle" fill={dataset?.reference_matches ? '#1b6b57' : '#6e7884'}>
+                <text x="519" y="211" fontSize="9.5" textAnchor="middle" fill={dataset?.reference_matches ? '#059669' : '#64748b'}>
                   {dataset?.reference_matches ? 'Raw CSV match verified' : 'Pending verification'}
                 </text>
               </g>
@@ -307,15 +342,16 @@ export function OverviewPage({
                   y="94"
                   width="102"
                   height="60"
-                  rx="10"
-                  fill="#eef7f5"
-                  stroke="#1c7c72"
-                  strokeWidth="1.5"
+                  rx="11"
+                  fill="#ecfdf5"
+                  stroke="#10b981"
+                  strokeWidth="1.6"
+                  filter="url(#cohortGlow)"
                 />
-                <text x="683" y="116" fontSize="10" fontWeight="600" textAnchor="middle" fill="#1c7c72">
+                <text x="683" y="117" fontSize="10" fontWeight="650" textAnchor="middle" fill="#047857">
                   Official Cohort
                 </text>
-                <text x="683" y="136" fontSize="13.5" fontFamily="monospace" fontWeight="700" textAnchor="middle" fill="#142f42">
+                <text x="683" y="137" fontSize="13.5" fontFamily="monospace" fontWeight="700" textAnchor="middle" fill="#0f2f2b">
                   {result ? (result.suppressed ? 'Withheld' : `${result.count} pts`) : 'Run →'}
                 </text>
               </g>
