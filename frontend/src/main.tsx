@@ -299,17 +299,21 @@ function App() {
             </a>
 
             <nav className="top-tabs" aria-label="Primary navigation">
-              {NAV_ITEMS.map(item => (
-                <button
-                  type="button"
-                  key={item.id}
-                  className="top-tab"
-                  aria-current={page === item.id ? 'page' : undefined}
-                  onClick={() => navigate(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {NAV_ITEMS.map(item => {
+                const Icon = item.icon
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className="top-tab"
+                    aria-current={page === item.id ? 'page' : undefined}
+                    onClick={() => navigate(item.id)}
+                  >
+                    <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                )
+              })}
             </nav>
           </div>
 
