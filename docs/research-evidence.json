@@ -1,0 +1,43 @@
+{
+  "count": 66,
+  "suppressed": false,
+  "minimum": 10,
+  "elapsed_ms": 144.568,
+  "definition": {
+    "diagnosis": "44054006",
+    "drug": "metformin",
+    "lab": "4548-4",
+    "threshold": "5.7",
+    "min_age": 18,
+    "relationship": "lab calendar date strictly after first drug date",
+    "unit": "%"
+  },
+  "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > CAST(? AS DECIMAL(38,20)) AND o.unit='%'\n        AND o.event_date > c.first_date))",
+  "parameters": [
+    "metformin",
+    "metformin",
+    "44054006",
+    "44054006",
+    18,
+    "4548-4",
+    "4548-4",
+    "5.7"
+  ],
+  "dataset_version": "aec1a103d0106f77",
+  "rule_version": "calendar-v1.4",
+  "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+  "software_version": "0.1.0",
+  "privacy_policy": {
+    "minimum_cohort": 10,
+    "aggregate_only": true,
+    "identifier_fields": "discarded or keyed pseudonyms",
+    "overlap_risk": "Persistent cohort partition guard spans reimports under the stable key and refuses releases creating a nonempty group below ten."
+  },
+  "limitations": [
+    "Local prototype without authentication",
+    "Conservative drug and unit normalization",
+    "Guard requires preserved local ledger and subject key; denial, timing and external linkage risks remain; no differential privacy",
+    "Independent raw-source comparison applies to the official preset"
+  ],
+  "reference_matches": true
+}

@@ -1,0 +1,12 @@
+data/
+*.duckdb
+*.duckdb.wal
+.env
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+tmp/
+*.zip
+*.tsbuildinfo

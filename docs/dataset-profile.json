@@ -1,0 +1,468 @@
+{
+  "source": "coherent-clinical-data-csv.zip",
+  "tables": {
+    "patients.csv": {
+      "headers": [
+        "Id",
+        "BIRTHDATE",
+        "DEATHDATE",
+        "SSN",
+        "DRIVERS",
+        "PASSPORT",
+        "PREFIX",
+        "FIRST",
+        "LAST",
+        "SUFFIX",
+        "MAIDEN",
+        "MARITAL",
+        "RACE",
+        "ETHNICITY",
+        "GENDER",
+        "BIRTHPLACE",
+        "ADDRESS",
+        "CITY",
+        "STATE",
+        "COUNTY",
+        "ZIP",
+        "LAT",
+        "LON",
+        "HEALTHCARE_EXPENSES",
+        "HEALTHCARE_COVERAGE"
+      ],
+      "rows": 3539,
+      "exact_duplicate_rows": 0,
+      "unique_rows": 3539,
+      "malformed_rows": 0,
+      "unknown_patient_rows": 0,
+      "blank_fields": {
+        "DEATHDATE": 2000,
+        "SUFFIX": 3477,
+        "MAIDEN": 2424,
+        "ZIP": 1660,
+        "DRIVERS": 55,
+        "PASSPORT": 104,
+        "PREFIX": 60,
+        "MARITAL": 292
+      },
+      "date_formats": {
+        "BIRTHDATE": {
+          "ISO date": 3539
+        },
+        "DEATHDATE": {
+          "blank": 2000,
+          "ISO date": 1539
+        }
+      },
+      "distinct_code_description_pairs": 0,
+      "common_codes": []
+    },
+    "conditions.csv": {
+      "headers": [
+        "START",
+        "STOP",
+        "PATIENT",
+        "ENCOUNTER",
+        "CODE",
+        "DESCRIPTION"
+      ],
+      "rows": 35874,
+      "exact_duplicate_rows": 0,
+      "unique_rows": 35874,
+      "malformed_rows": 0,
+      "unknown_patient_rows": 0,
+      "blank_fields": {
+        "STOP": 22007
+      },
+      "date_formats": {
+        "START": {
+          "ISO date": 35874
+        },
+        "STOP": {
+          "blank": 22007,
+          "ISO date": 13867
+        }
+      },
+      "distinct_code_description_pairs": 152,
+      "common_codes": [
+        {
+          "code": "444814009",
+          "description": "Viral sinusitis (disorder)",
+          "rows": 3956
+        },
+        {
+          "code": "195662009",
+          "description": "Acute viral pharyngitis (disorder)",
+          "rows": 2205
+        },
+        {
+          "code": "162864005",
+          "description": "Body mass index 30+ - obesity (finding)",
+          "rows": 1863
+        },
+        {
+          "code": "10509002",
+          "description": "Acute bronchitis (disorder)",
+          "rows": 1741
+        },
+        {
+          "code": "15777000",
+          "description": "Prediabetes",
+          "rows": 1516
+        },
+        {
+          "code": "271737000",
+          "description": "Anemia (disorder)",
+          "rows": 1493
+        },
+        {
+          "code": "59621000",
+          "description": "Hypertension",
+          "rows": 1126
+        },
+        {
+          "code": "40055000",
+          "description": "Chronic sinusitis (disorder)",
+          "rows": 1095
+        },
+        {
+          "code": "72892002",
+          "description": "Normal pregnancy",
+          "rows": 1007
+        },
+        {
+          "code": "19169002",
+          "description": "Miscarriage in first trimester",
+          "rows": 857
+        },
+        {
+          "code": "55822004",
+          "description": "Hyperlipidemia",
+          "rows": 831
+        },
+        {
+          "code": "230690007",
+          "description": "Stroke",
+          "rows": 761
+        },
+        {
+          "code": "68496003",
+          "description": "Polyp of colon",
+          "rows": 606
+        },
+        {
+          "code": "64859006",
+          "description": "Osteoporosis (disorder)",
+          "rows": 577
+        },
+        {
+          "code": "53741008",
+          "description": "Coronary Heart Disease",
+          "rows": 565
+        }
+      ],
+      "official_diabetes_code": [
+        {
+          "code": "44054006",
+          "description": "Diabetes",
+          "rows": 382
+        }
+      ]
+    },
+    "medications.csv": {
+      "headers": [
+        "START",
+        "STOP",
+        "PATIENT",
+        "PAYER",
+        "ENCOUNTER",
+        "CODE",
+        "DESCRIPTION",
+        "BASE_COST",
+        "PAYER_COVERAGE",
+        "DISPENSES",
+        "TOTALCOST",
+        "REASONCODE",
+        "REASONDESCRIPTION"
+      ],
+      "rows": 371210,
+      "exact_duplicate_rows": 0,
+      "unique_rows": 371210,
+      "malformed_rows": 0,
+      "unknown_patient_rows": 0,
+      "blank_fields": {
+        "STOP": 11819,
+        "REASONCODE": 83270,
+        "REASONDESCRIPTION": 83270
+      },
+      "date_formats": {
+        "START": {
+          "ISO timestamp": 371210
+        },
+        "STOP": {
+          "blank": 11819,
+          "ISO timestamp": 359391
+        }
+      },
+      "distinct_code_description_pairs": 164,
+      "common_codes": [
+        {
+          "code": "314076",
+          "description": "lisinopril 10 MG Oral Tablet",
+          "rows": 51133
+        },
+        {
+          "code": "106892",
+          "description": "insulin human  isophane 70 UNT/ML / Regular Insulin  Human 30 UNT/ML Injectable Suspension [Humulin]",
+          "rows": 42284
+        },
+        {
+          "code": "310798",
+          "description": "Hydrochlorothiazide 25 MG Oral Tablet",
+          "rows": 41477
+        },
+        {
+          "code": "308136",
+          "description": "amLODIPine 2.5 MG Oral Tablet",
+          "rows": 39819
+        },
+        {
+          "code": "860975",
+          "description": "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet",
+          "rows": 28065
+        },
+        {
+          "code": "205923",
+          "description": "1 ML Epoetin Alfa 4000 UNT/ML Injection [Epogen]",
+          "rows": 21331
+        },
+        {
+          "code": "314231",
+          "description": "Simvastatin 10 MG Oral Tablet",
+          "rows": 20631
+        },
+        {
+          "code": "705129",
+          "description": "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+          "rows": 12790
+        },
+        {
+          "code": "855332",
+          "description": "Warfarin Sodium 5 MG Oral Tablet",
+          "rows": 11181
+        },
+        {
+          "code": "197604",
+          "description": "Digoxin 0.125 MG Oral Tablet",
+          "rows": 11181
+        },
+        {
+          "code": "897718",
+          "description": "Verapamil Hydrochloride 40 MG",
+          "rows": 10821
+        },
+        {
+          "code": "312961",
+          "description": "Simvastatin 20 MG Oral Tablet",
+          "rows": 9909
+        },
+        {
+          "code": "197361",
+          "description": "Amlodipine 5 MG Oral Tablet",
+          "rows": 9093
+        },
+        {
+          "code": "309362",
+          "description": "Clopidogrel 75 MG Oral Tablet",
+          "rows": 8551
+        },
+        {
+          "code": "895994",
+          "description": "120 ACTUAT Fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler",
+          "rows": 7359
+        }
+      ],
+      "metformin_descriptions": {
+        "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet": 28065
+      },
+      "metformin_codes": {
+        "860975": 28065
+      }
+    },
+    "observations.csv": {
+      "headers": [
+        "DATE",
+        "PATIENT",
+        "ENCOUNTER",
+        "CODE",
+        "DESCRIPTION",
+        "VALUE",
+        "UNITS",
+        "TYPE"
+      ],
+      "rows": 1480409,
+      "exact_duplicate_rows": 1249,
+      "unique_rows": 1479160,
+      "malformed_rows": 0,
+      "unknown_patient_rows": 0,
+      "blank_fields": {
+        "UNITS": 51831,
+        "ENCOUNTER": 69531
+      },
+      "date_formats": {
+        "DATE": {
+          "ISO timestamp": 1480409
+        }
+      },
+      "distinct_code_description_pairs": 176,
+      "common_codes": [
+        {
+          "code": "72514-3",
+          "description": "Pain severity - 0-10 verbal numeric rating [Score] - Reported",
+          "rows": 73397
+        },
+        {
+          "code": "8462-4",
+          "description": "Diastolic Blood Pressure",
+          "rows": 54439
+        },
+        {
+          "code": "8480-6",
+          "description": "Systolic Blood Pressure",
+          "rows": 54439
+        },
+        {
+          "code": "29463-7",
+          "description": "Body Weight",
+          "rows": 48226
+        },
+        {
+          "code": "8302-2",
+          "description": "Body Height",
+          "rows": 46425
+        },
+        {
+          "code": "8867-4",
+          "description": "Heart rate",
+          "rows": 46425
+        },
+        {
+          "code": "9279-1",
+          "description": "Respiratory rate",
+          "rows": 46425
+        },
+        {
+          "code": "72166-2",
+          "description": "Tobacco smoking status NHIS",
+          "rows": 46425
+        },
+        {
+          "code": "39156-5",
+          "description": "Body Mass Index",
+          "rows": 46076
+        },
+        {
+          "code": "2339-0",
+          "description": "Glucose",
+          "rows": 43577
+        },
+        {
+          "code": "6299-2",
+          "description": "Urea Nitrogen",
+          "rows": 43577
+        },
+        {
+          "code": "38483-4",
+          "description": "Creatinine",
+          "rows": 43577
+        },
+        {
+          "code": "49765-1",
+          "description": "Calcium",
+          "rows": 43577
+        },
+        {
+          "code": "2947-0",
+          "description": "Sodium",
+          "rows": 43577
+        },
+        {
+          "code": "6298-4",
+          "description": "Potassium",
+          "rows": 43577
+        }
+      ],
+      "units": {
+        "cm": 46947,
+        "{score}": 98191,
+        "kg": 70730,
+        "kg/m2": 46076,
+        "mm[Hg]": 108878,
+        "/min": 92850,
+        "mg/dL": 356301,
+        "10*3/uL": 22970,
+        "10*6/uL": 11495,
+        "mmol/L": 181562,
+        "g/dL": 52176,
+        "%": 54048,
+        "fL": 40547,
+        "": 51831,
+        "pg": 11485,
+        "{nominal}": 59891,
+        "ng/mL": 1870,
+        "Cel": 2582,
+        "a": 46354,
+        "null": 1539,
+        "mg/g": 17164,
+        "mL/min/{1.73_m2}": 17164,
+        "mm": 377,
+        "mL/min": 14640,
+        "g/L": 12773,
+        "U/L": 43722,
+        "pH": 4733,
+        "pg/mL": 3602,
+        "ug/L": 1801,
+        "ug/dL": 3602,
+        "kU/L": 1380,
+        "{count}": 204,
+        "{T-score}": 760,
+        "{#}": 46,
+        "ratio": 46,
+        "K/uL": 20,
+        "[iU]/L": 30,
+        "ng/dl": 9,
+        "m[IU]/L": 9,
+        "units": 4
+      },
+      "codes_with_multiple_units": {
+        "33914-3": {
+          "mL/min/{1.73_m2}": 17164,
+          "mL/min": 14640
+        },
+        "10834-0": {
+          "g/L": 12773,
+          "g/dL": 10
+        },
+        "6768-6": {
+          "U/L": 14574,
+          "[iU]/L": 10
+        },
+        "1742-6": {
+          "U/L": 14574,
+          "[iU]/L": 10
+        },
+        "1920-8": {
+          "U/L": 14574,
+          "[iU]/L": 10
+        }
+      },
+      "hba1c_profile": {
+        "rows": 31234,
+        "unit:%": 31234,
+        "numeric": 31234,
+        "above_5.7": 14212
+      }
+    }
+  },
+  "policy": "No patient rows or identifiers emitted; duplicate counts use SHA-256 row fingerprints.",
+  "elapsed_seconds": 75.117
+}

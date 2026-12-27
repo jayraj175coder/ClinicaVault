@@ -1,0 +1,297 @@
+{
+  "research": {
+    "count": 66,
+    "suppressed": false,
+    "minimum": 10,
+    "elapsed_ms": 124.635,
+    "definition": {
+      "diagnosis": "44054006",
+      "drug": "metformin",
+      "lab": "4548-4",
+      "threshold": 5.7,
+      "min_age": 18,
+      "relationship": "lab calendar date strictly after first drug date",
+      "unit": "%"
+    },
+    "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+    "parameters": [
+      "metformin",
+      "metformin",
+      "44054006",
+      "44054006",
+      18,
+      "4548-4",
+      "4548-4",
+      5.7
+    ],
+    "dataset_version": "aec1a103d0106f77",
+    "rule_version": "calendar-v1.2",
+    "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+    "software_version": "0.1.0",
+    "privacy_policy": {
+      "minimum_cohort": 10,
+      "aggregate_only": true,
+      "identifier_fields": "discarded or keyed pseudonyms",
+      "overlap_risk": "Repeated queries can disclose differences."
+    },
+    "limitations": [
+      "Local prototype without authentication",
+      "Conservative drug and unit normalization",
+      "No overlap-aware query budget or differential privacy",
+      "Independent raw-source comparison applies to the official preset"
+    ],
+    "reference_matches": true
+  },
+  "publication": {
+    "rule_version": "calendar-v1.2",
+    "dataset_version": "aec1a103d0106f77",
+    "elapsed_seconds": 105.977,
+    "reference_matches": true,
+    "published": true,
+    "tables": {
+      "patients": {
+        "input": {
+          "count": 3539,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "accepted": {
+          "count": 3539,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "rejected": {
+          "count": null,
+          "suppressed": true,
+          "minimum": 10
+        },
+        "duplicates": {
+          "count": null,
+          "suppressed": true,
+          "minimum": 10
+        },
+        "reasons": {}
+      },
+      "conditions": {
+        "input": {
+          "count": 35874,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "accepted": {
+          "count": 35874,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "rejected": {
+          "count": null,
+          "suppressed": true,
+          "minimum": 10
+        },
+        "duplicates": {
+          "count": null,
+          "suppressed": true,
+          "minimum": 10
+        },
+        "reasons": {}
+      },
+      "medications": {
+        "input": {
+          "count": 371210,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "accepted": {
+          "count": 371046,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "rejected": {
+          "count": 70,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "duplicates": {
+          "count": 94,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "reasons": {
+          "normalized_duplicate": {
+            "count": 94,
+            "suppressed": false,
+            "minimum": 10
+          },
+          "stop_before_start": {
+            "count": 70,
+            "suppressed": false,
+            "minimum": 10
+          }
+        }
+      },
+      "observations": {
+        "input": {
+          "count": 1480409,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "accepted": {
+          "count": 1464148,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "rejected": {
+          "count": 14680,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "duplicates": {
+          "count": 1581,
+          "suppressed": false,
+          "minimum": 10
+        },
+        "reasons": {
+          "incompatible_unit": {
+            "count": 14680,
+            "suppressed": false,
+            "minimum": 10
+          },
+          "normalized_duplicate": {
+            "count": 1581,
+            "suppressed": false,
+            "minimum": 10
+          }
+        }
+      }
+    },
+    "mapping_count": 164,
+    "stages": [
+      {
+        "name": "patients",
+        "elapsed_seconds": 24.681
+      },
+      {
+        "name": "conditions",
+        "elapsed_seconds": 25.602
+      },
+      {
+        "name": "medications",
+        "elapsed_seconds": 46.552
+      },
+      {
+        "name": "observations",
+        "elapsed_seconds": 105.812
+      }
+    ]
+  },
+  "synthetic_tests": {
+    "cases": [
+      {
+        "name": "Impossible clinical date",
+        "input": "2024-02-30 (synthetic)",
+        "expected": "invalid_date",
+        "observed": "invalid_date",
+        "passed": true
+      },
+      {
+        "name": "Written calendar date",
+        "input": "2020-01-01T23:00:00-05:00",
+        "expected": "2020-01-01",
+        "observed": "2020-01-01",
+        "passed": true
+      },
+      {
+        "name": "Suppression boundary: 0",
+        "input": "0 synthetic patients",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Suppression boundary: 1",
+        "input": "1 synthetic patients",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Suppression boundary: 9",
+        "input": "9 synthetic patients",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Suppression boundary: 10",
+        "input": "10 synthetic patients",
+        "expected": false,
+        "observed": false,
+        "passed": true
+      },
+      {
+        "name": "Stable keyed pseudonym",
+        "input": "synthetic token, repeated under same key",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Key separation",
+        "input": "same synthetic token, distinct keys",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Unknown patient reference",
+        "input": "synthetic fixture only: unknown_patient",
+        "expected": 1,
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "name": "Incompatible HbA1c unit",
+        "input": "synthetic fixture only: incompatible_unit",
+        "expected": 1,
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "name": "Invalid date quarantined",
+        "input": "synthetic fixture only: invalid_date",
+        "expected": 1,
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "name": "Duplicate removed",
+        "input": "synthetic fixture only: normalized_duplicate",
+        "expected": 1,
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "name": "Independent official query",
+        "input": "12 synthetic adults; next-day HbA1c 6%; later diabetes diagnosis",
+        "expected": 12,
+        "observed": 12,
+        "passed": true
+      },
+      {
+        "name": "All input rows accounted",
+        "input": "12 valid + 4 injected observation rows",
+        "expected": 16,
+        "observed": 16,
+        "passed": true
+      }
+    ],
+    "passed": 14,
+    "total": 14,
+    "differencing": {
+      "example": "Synthetic example: two released counts of 12 and 11 reveal a one-person difference.",
+      "implemented": "Minimum 10; allowlisted aggregate criteria; no subject, arbitrary SQL or date-range filters.",
+      "remaining": "Threshold suppression alone does not prevent overlapping-query disclosure. Repeated releases remain a risk.",
+      "proposed": "Authentication, audit review, overlap-aware query budgets, approved cohort releases and calibrated differential privacy."
+    }
+  }
+}

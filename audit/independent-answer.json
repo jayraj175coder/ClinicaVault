@@ -1,0 +1,10 @@
+{
+  "independent_count": 66,
+  "metformin_description_codes": [
+    "860975"
+  ],
+  "rxnorm_860975_descriptions": [
+    "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet"
+  ],
+  "method": "raw CSV streaming; supplied RxNorm 860975; exact Decimal threshold; birthday tuple; written date prefix; distinct patient set; no backend imports"
+}

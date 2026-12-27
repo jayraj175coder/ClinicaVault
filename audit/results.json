@@ -1,0 +1,1673 @@
+{
+  "baseline": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 40.481,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "0c4e8973a7473c6b",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "birthday": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 24.486,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "2877fa6facfea25d",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "day_before_18": {
+    "expected": 11,
+    "published": true,
+    "raw_count": 11,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 11,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 24.166,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "6d11778ba217230f",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "same_written_day": {
+    "expected": 11,
+    "published": true,
+    "raw_count": 11,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 11,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 30.585,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "99acc65a138242ee",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "equal_threshold": {
+    "expected": 11,
+    "published": true,
+    "raw_count": 11,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 11,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 29.534,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "1f52ec42bfbb2045",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "decimal_above": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 11,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 11,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 21.914,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "e78e3a1ce4883fe9",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "numeric_duplicate": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 13,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 1,
+        "reasons": {
+          "normalized_duplicate": 1
+        }
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 20.774,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "7d6dba1d436a8a54",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "invalid_stop": {
+    "expected": "quarantine/publish accepted data with durable audit",
+    "published": false,
+    "error": "ValueError: Independent reference disagrees; publication refused",
+    "remaining_files": [
+      "pseudonym.key"
+    ]
+  },
+  "invalid_lab_type": {
+    "expected": "quarantine/publish accepted data with durable audit",
+    "published": false,
+    "error": "ValueError: Independent reference disagrees; publication refused",
+    "remaining_files": [
+      "pseudonym.key"
+    ]
+  },
+  "conflicting_birth": {
+    "expected": "quarantine conflicting parent; durable rejection ledger",
+    "published": false,
+    "error": "ValueError: Independent reference disagrees; publication refused",
+    "remaining_files": [
+      "pseudonym.key"
+    ]
+  },
+  "malformed_relevant": {
+    "expected": "quarantine malformed row; durable rejection ledger",
+    "published": false,
+    "error": "ValueError: Independent reference disagrees; publication refused",
+    "remaining_files": [
+      "pseudonym.key"
+    ]
+  },
+  "invalid_death": {
+    "expected": "flag invalid supplied date",
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 27.021,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "7cf57609ef8038e8",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "earliest_not_latest": {
+    "expected": 11,
+    "published": true,
+    "raw_count": 11,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 13,
+        "accepted": 13,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 11,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 22.449,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "20486fa63f60705c",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "leap_birthday_feb28": {
+    "expected": "11 under month/day convention; leap-day policy must be documented",
+    "published": true,
+    "raw_count": 11,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 11,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 20.354,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "81bdb6cdcfe0dc30",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "leap_birthday_mar1": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 15.996,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "d4b3742cc154f2ae",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "same_rxnorm_brand_label": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 0,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": null,
+      "suppressed": true,
+      "minimum": 10,
+      "elapsed_ms": 11.948,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "d8f182522db8958f",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "combination_no_spaces": {
+    "expected": 12,
+    "published": false,
+    "error": "ValueError: Independent reference disagrees; publication refused",
+    "remaining_files": [
+      "pseudonym.key"
+    ]
+  },
+  "different_strength_same_code": {
+    "expected": "flag conflicting code/description or retain distinct source prescriptions; not silently deduplicate",
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 13,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 1,
+        "reasons": {
+          "normalized_duplicate": 1
+        }
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 17.555,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "493fc8c9a7b4b7bc",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "orphan_unit_poison": {
+    "expected": "valid glucose mg/dL row retained; orphan rows cannot choose canonical units",
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 33,
+        "accepted": 12,
+        "rejected": 21,
+        "duplicates": 0,
+        "reasons": {
+          "incompatible_unit": 1,
+          "unknown_patient": 20
+        }
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 20.27,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "6bf4f3f798dca39f",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    }
+  },
+  "status_small": {
+    "start_status": 202,
+    "status": {
+      "running": false,
+      "stage": "Published",
+      "processed": 31,
+      "error": null,
+      "available": true,
+      "minimum_cohort": 10,
+      "rule_version": "calendar-v1.2"
+    },
+    "dataset": {
+      "rule_version": "calendar-v1.2",
+      "dataset_version": "b2dad4e5c0de45e0",
+      "elapsed_seconds": 0.185,
+      "reference_matches": true,
+      "published": true,
+      "tables": {
+        "patients": {
+          "input": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "accepted": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "rejected": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "duplicates": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "reasons": {}
+        },
+        "conditions": {
+          "input": {
+            "count": 10,
+            "suppressed": false,
+            "minimum": 10
+          },
+          "accepted": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "rejected": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "duplicates": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "reasons": {
+            "normalized_duplicate": {
+              "count": null,
+              "suppressed": true,
+              "minimum": 10
+            }
+          }
+        },
+        "medications": {
+          "input": {
+            "count": 10,
+            "suppressed": false,
+            "minimum": 10
+          },
+          "accepted": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "rejected": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "duplicates": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "reasons": {
+            "normalized_duplicate": {
+              "count": null,
+              "suppressed": true,
+              "minimum": 10
+            }
+          }
+        },
+        "observations": {
+          "input": {
+            "count": 10,
+            "suppressed": false,
+            "minimum": 10
+          },
+          "accepted": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "rejected": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "duplicates": {
+            "count": null,
+            "suppressed": true,
+            "minimum": 10
+          },
+          "reasons": {
+            "normalized_duplicate": {
+              "count": null,
+              "suppressed": true,
+              "minimum": 10
+            }
+          }
+        }
+      },
+      "mapping_count": 1,
+      "stages": [
+        {
+          "name": "patients",
+          "elapsed_seconds": 0.102
+        },
+        {
+          "name": "conditions",
+          "elapsed_seconds": 0.126
+        },
+        {
+          "name": "medications",
+          "elapsed_seconds": 0.147
+        },
+        {
+          "name": "observations",
+          "elapsed_seconds": 0.169
+        }
+      ]
+    },
+    "recovered_patients": 1
+  },
+  "overlap": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 23.82,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "edfed51121c9238c",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    },
+    "queries": {
+      "{}": {
+        "count": 12,
+        "suppressed": false,
+        "minimum": 10,
+        "elapsed_ms": 32.153,
+        "definition": {
+          "diagnosis": "44054006",
+          "drug": "metformin",
+          "lab": "4548-4",
+          "threshold": 5.7,
+          "min_age": 18,
+          "relationship": "lab calendar date strictly after first drug date",
+          "unit": "%"
+        },
+        "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+        "parameters": [
+          "metformin",
+          "metformin",
+          "44054006",
+          "44054006",
+          18,
+          "4548-4",
+          "4548-4",
+          5.7
+        ],
+        "dataset_version": "edfed51121c9238c",
+        "rule_version": "calendar-v1.2",
+        "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+        "reference_matches": true
+      },
+      "{'threshold': 6.5}": {
+        "count": 11,
+        "suppressed": false,
+        "minimum": 10,
+        "elapsed_ms": 21.558,
+        "definition": {
+          "diagnosis": "44054006",
+          "drug": "metformin",
+          "lab": "4548-4",
+          "threshold": 6.5,
+          "min_age": 18,
+          "relationship": "lab calendar date strictly after first drug date",
+          "unit": "%"
+        },
+        "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+        "parameters": [
+          "metformin",
+          "metformin",
+          "44054006",
+          "44054006",
+          18,
+          "4548-4",
+          "4548-4",
+          6.5
+        ],
+        "dataset_version": "edfed51121c9238c",
+        "rule_version": "calendar-v1.2",
+        "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+        "reference_matches": null
+      },
+      "{'min_age': 31}": {
+        "count": 11,
+        "suppressed": false,
+        "minimum": 10,
+        "elapsed_ms": 19.17,
+        "definition": {
+          "diagnosis": "44054006",
+          "drug": "metformin",
+          "lab": "4548-4",
+          "threshold": 5.7,
+          "min_age": 31,
+          "relationship": "lab calendar date strictly after first drug date",
+          "unit": "%"
+        },
+        "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+        "parameters": [
+          "metformin",
+          "metformin",
+          "44054006",
+          "44054006",
+          31,
+          "4548-4",
+          "4548-4",
+          5.7
+        ],
+        "dataset_version": "edfed51121c9238c",
+        "rule_version": "calendar-v1.2",
+        "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+        "reference_matches": null
+      }
+    }
+  },
+  "endpoint_inventory": [
+    {
+      "path": "/openapi.json",
+      "methods": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    {
+      "path": "/api/docs",
+      "methods": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    {
+      "path": "/docs/oauth2-redirect",
+      "methods": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    {
+      "path": "/api/status",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/dataset",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/schemas",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/import",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/research",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/tests",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/assets",
+      "methods": []
+    },
+    {
+      "path": "/",
+      "methods": [
+        "GET"
+      ]
+    }
+  ],
+  "endpoint_checks": {
+    "/api/status": {
+      "status": 200,
+      "content_type": "application/json"
+    },
+    "/api/dataset": {
+      "status": 200,
+      "content_type": "application/json"
+    },
+    "/api/schemas": {
+      "status": 200,
+      "content_type": "application/json"
+    },
+    "/api/docs": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "/docs/oauth2-redirect": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "/openapi.json": {
+      "status": 200,
+      "content_type": "application/json"
+    },
+    "/": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "/assets/../../data/state/pseudonym.key": {
+      "status": 404,
+      "content_type": "application/json"
+    }
+  },
+  "lab_endpoint": {
+    "cases": [
+      {
+        "name": "Impossible clinical date",
+        "input": "2024-02-30 (synthetic)",
+        "expected": "invalid_date",
+        "observed": "invalid_date",
+        "passed": true
+      },
+      {
+        "name": "Written calendar date",
+        "input": "2020-01-01T23:00:00-05:00",
+        "expected": "2020-01-01",
+        "observed": "2020-01-01",
+        "passed": true
+      },
+      {
+        "name": "Suppression boundary: 0",
+        "input": "0 synthetic patients",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Suppression boundary: 1",
+        "input": "1 synthetic patients",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Suppression boundary: 9",
+        "input": "9 synthetic patients",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Suppression boundary: 10",
+        "input": "10 synthetic patients",
+        "expected": false,
+        "observed": false,
+        "passed": true
+      },
+      {
+        "name": "Stable keyed pseudonym",
+        "input": "synthetic token, repeated under same key",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Key separation",
+        "input": "same synthetic token, distinct keys",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Unknown patient reference",
+        "input": "synthetic fixture only: unknown_patient",
+        "expected": 1,
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "name": "Incompatible HbA1c unit",
+        "input": "synthetic fixture only: incompatible_unit",
+        "expected": 1,
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "name": "Invalid date quarantined",
+        "input": "synthetic fixture only: invalid_date",
+        "expected": 1,
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "name": "Duplicate removed",
+        "input": "synthetic fixture only: normalized_duplicate",
+        "expected": 1,
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "name": "Independent official query",
+        "input": "12 synthetic adults; next-day HbA1c 6%; later diabetes diagnosis",
+        "expected": 12,
+        "observed": 12,
+        "passed": true
+      },
+      {
+        "name": "All input rows accounted",
+        "input": "12 valid + 4 injected observation rows",
+        "expected": 16,
+        "observed": 16,
+        "passed": true
+      }
+    ],
+    "passed": 14,
+    "total": 14,
+    "differencing": {
+      "example": "Synthetic example: two released counts of 12 and 11 reveal a one-person difference.",
+      "implemented": "Minimum 10; allowlisted aggregate criteria; no subject, arbitrary SQL or date-range filters.",
+      "remaining": "Threshold suppression alone does not prevent overlapping-query disclosure. Repeated releases remain a risk.",
+      "proposed": "Authentication, audit review, overlap-aware query budgets, approved cohort releases and calibrated differential privacy."
+    }
+  },
+  "invalid_input_echo": "{\"detail\":\"Invalid request fields. Use the documented schema and allowed clinical criteria.\"}",
+  "allowed_input_echo": {
+    "count": null,
+    "suppressed": true,
+    "minimum": 10,
+    "elapsed_ms": 2.889,
+    "definition": {
+      "mode": "drug",
+      "diagnosis": "44054006",
+      "drug": "synthetic john doe",
+      "lab": "4548-4",
+      "threshold": 5.7,
+      "min_age": 18
+    },
+    "sql": "SELECT count(DISTINCT subject) FROM medications WHERE regexp_matches(generic, '(^| \\+ )' || ? || '( |$)')",
+    "parameters": [
+      "synthetic john doe"
+    ],
+    "dataset_version": "edfed51121c9238c",
+    "rule_version": "calendar-v1.2",
+    "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+    "reference_matches": null
+  },
+  "unsupported_lab": {
+    "detail": "Invalid request fields. Use the documented schema and allowed clinical criteria."
+  },
+  "host_header": 200,
+  "description_identifier": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 13,
+        "accepted": 13,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 20.052,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "82b65dd17cce8abd",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    },
+    "identifier_in_metadata": true
+  },
+  "generic_examples": {
+    "Glucophage XR 500 MG Oral Tablet": "glucophage xr",
+    "Sitagliptin 50 MG/Metformin 500 MG Oral Tablet": "sitagliptin",
+    "insulin human isophane 70 UNT/ML / Regular Insulin Human 30 UNT/ML Injectable Suspension [Humulin]": "insulin human isophane + regular insulin human",
+    "Synthetic John Doe 500 MG Oral Tablet": "synthetic john doe"
+  },
+  "failed_reimport": {
+    "expected": 12,
+    "published": true,
+    "raw_count": 12,
+    "tables": {
+      "patients": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "observations": {
+        "input": 12,
+        "accepted": 12,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      }
+    },
+    "reference_matches": true,
+    "api": {
+      "count": 12,
+      "suppressed": false,
+      "minimum": 10,
+      "elapsed_ms": 18.675,
+      "definition": {
+        "diagnosis": "44054006",
+        "drug": "metformin",
+        "lab": "4548-4",
+        "threshold": 5.7,
+        "min_age": 18,
+        "relationship": "lab calendar date strictly after first drug date",
+        "unit": "%"
+      },
+      "sql": "WITH first_drug AS (\n      SELECT subject, min(start_date) AS first_date FROM medications\n      WHERE (? IS NULL OR regexp_matches(generic, '(^| \\+ )' || ? || '( |$)'))\n      GROUP BY subject\n    ), cohort AS (\n      SELECT p.subject, f.first_date FROM patients p JOIN first_drug f USING(subject)\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM conditions c WHERE c.subject=p.subject AND c.code=?))\n      AND date_diff('year', p.birth, f.first_date)\n          - CASE WHEN strftime(f.first_date, '%m-%d') < strftime(p.birth, '%m-%d') THEN 1 ELSE 0 END >= ?\n    ) SELECT count(DISTINCT c.subject) FROM cohort c\n      WHERE (? IS NULL OR EXISTS (SELECT 1 FROM observations o WHERE o.subject=c.subject\n        AND o.code=? AND o.numeric_value > ? AND o.unit='%'\n        AND o.event_date > c.first_date))",
+      "parameters": [
+        "metformin",
+        "metformin",
+        "44054006",
+        "44054006",
+        18,
+        "4548-4",
+        "4548-4",
+        5.7
+      ],
+      "dataset_version": "0c4e8973a7473c6b",
+      "rule_version": "calendar-v1.2",
+      "evidence": "Computed from published normalized tables. No patient-level or intermediate cohort counts returned.",
+      "reference_matches": true
+    },
+    "failure": "Independent reference disagrees; publication refused",
+    "surviving_rejections": 0,
+    "previous_database_unchanged": true,
+    "files_after_failure": [
+      "clinical.duckdb",
+      "pseudonym.key"
+    ]
+  },
+  "cli_small": {
+    "returncode": 0,
+    "stdout": "{\n  \"dataset_version\": \"b2dad4e5c0de45e0\",\n  \"tables\": {\n    \"patients\": {\n      \"input\": 1,\n      \"accepted\": 1,\n      \"rejected\": 0,\n      \"duplicates\": 0,\n      \"reasons\": {}\n    },\n    \"conditions\": {\n      \"input\": 10,\n      \"accepted\": 1,\n      \"rejected\": 0,\n      \"duplicates\": 9,\n      \"reasons\": {\n        \"normalized_duplicate\": 9\n      }\n    },\n    \"medications\": {\n      \"input\": 10,\n      \"accepted\": 1,\n      \"rejected\": 0,\n      \"duplicates\": 9,\n      \"reasons\": {\n        \"normalized_duplicate\": 9\n      }\n    },\n    \"observations\": {\n      \"input\": 10,\n      \"accepted\": 1,\n      \"rejected\": 0,\n      \"duplicates\": 9,\n      \"reasons\": {\n        \"normalized_duplicate\": 9\n      }\n    }\n  },\n  \"reference_matches\": true,\n  \"elapsed_seconds\": 0.262,\n  \"published\": true\n}\n",
+    "stderr": ""
+  }
+}
