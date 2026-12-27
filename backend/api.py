@@ -18,6 +18,7 @@ from .pipeline import ingest
 from .research import run_query
 from .lab import run_lab
 from .disclosure import approve_release
+from .sandbox import ScenarioId, run_sandbox_step
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / 'data' / 'state'
@@ -160,9 +161,20 @@ def research(query: Query):
             'reference_matches': report['reference_matches'] if query.mode == 'official' and query == Query() else None}
 
 
+class SandboxRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    history: list[ScenarioId] = Field(default_factory=list, max_length=20)
+    action: ScenarioId
+
+
 @app.post('/api/tests')
 def tests():
     return run_lab()
+
+
+@app.post('/api/guard-sandbox')
+def guard_sandbox(request: SandboxRequest):
+    return run_sandbox_step(request.history, request.action)
 
 
 if (ROOT / 'frontend' / 'dist').exists():
