@@ -93,10 +93,10 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 
 function BrandMark() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <ellipse cx="12" cy="12" rx="9" ry="4.4" transform="rotate(-38 12 12)" stroke="currentColor" strokeWidth="1.5" />
-      <ellipse cx="12" cy="12" rx="9" ry="4.4" transform="rotate(38 12 12)" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#142F42" />
+      <path d="M16 7.5V24.5M7.5 16H24.5" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="16" cy="16" r="3.6" fill="#142F42" stroke="#56B9AC" strokeWidth="2.2" />
     </svg>
   )
 }
@@ -281,70 +281,66 @@ function App() {
 
   return (
     <div className="app-container">
-      <header className="floating-header">
-        <div className="header-inner">
-          <div className="nav-dock">
+      <header className="site-header">
+        <div className="site-header-inner">
+          <div className="header-left">
             <a
               href="#overview"
-              className="dock-brand"
+              className="brand-lockup"
               onClick={e => {
                 e.preventDefault()
                 navigate('overview')
               }}
             >
-              <span className="dock-brand-mark">
-                <BrandMark />
-              </span>
-              <span className="dock-brand-text">
-                <strong>ClinicaVault</strong>
-                <small>{dataset ? `${dataset.rule_version} · Local` : 'Local · Synthetic'}</small>
+              <BrandMark />
+              <span className="brand-wordmark">
+                <strong>Clinica</strong><span>Vault</span>
               </span>
             </a>
 
-            <nav className="dock-nav" aria-label="Primary navigation">
-              {NAV_ITEMS.map(item => {
-                const Icon = item.icon
-                return (
-                  <button
-                    type="button"
-                    key={item.id}
-                    className="dock-link"
-                    aria-current={page === item.id ? 'page' : undefined}
-                    onClick={() => navigate(item.id)}
-                  >
-                    <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </button>
-                )
-              })}
+            <nav className="top-tabs" aria-label="Primary navigation">
+              {NAV_ITEMS.map(item => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className="top-tab"
+                  aria-current={page === item.id ? 'page' : undefined}
+                  onClick={() => navigate(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
             </nav>
           </div>
 
-          <div className="action-dock">
+          <div className="header-right">
             <button
               type="button"
-              className="cmd-trigger"
+              className="header-search-btn"
               onClick={() => setPaletteOpen(true)}
               aria-label="Open command palette"
+              title="Quick jump (Ctrl+K)"
             >
-              <Search size={13} aria-hidden="true" />
-              <span>Search…</span>
-              <span className="cmd-kbd">⌘K</span>
+              <Search size={14} aria-hidden="true" />
+              <span className="header-kbd">⌘K</span>
             </button>
 
             <span
-              className={`status-pill ${status?.running ? 'is-busy' : dataset ? '' : 'is-idle'}`}
+              className={`header-status ${status?.running ? 'is-busy' : dataset ? '' : 'is-idle'}`}
               aria-live="polite"
+              title={dataset ? `Rules ${dataset.rule_version}` : 'No dataset published'}
             >
               <span className="status-dot" aria-hidden="true" />
-              {status?.running
-                ? 'Importing…'
-                : dataset
-                  ? `${dataset.dataset_version.slice(0, 8)} · ${totalIn !== null ? fmtShort(totalIn) : 'DuckDB'}`
-                  : 'No dataset'}
+              <span>
+                {status?.running
+                  ? 'Importing…'
+                  : dataset
+                    ? `${dataset.dataset_version.slice(0, 8)} · ${totalIn !== null ? fmtShort(totalIn) : 'live'}`
+                    : 'No dataset'}
+              </span>
             </span>
 
-            <a className="dock-api-link" href="/api/docs" target="_blank" rel="noreferrer">
+            <a className="header-text-link" href="/api/docs" target="_blank" rel="noreferrer">
               API Docs
             </a>
 
