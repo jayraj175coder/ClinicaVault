@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, CheckCircle2, Copy, FileText, LockKeyhole, Play, RotateCcw } from 'lucide-react'
+import { Check, CheckCircle2, Copy, FileText, LockKeyhole, Play, RotateCcw, Sparkles } from 'lucide-react'
 import { Button } from './ui/button'
 import {
   type Dataset,
@@ -54,6 +54,66 @@ export function ResearchPage({
   onNavigate,
 }: Props) {
   const [copied, setCopied] = useState(false)
+  const [prompt, setPrompt] = useState('')
+  const [parsedNote, setParsedNote] = useState('')
+
+  const parsePlainEnglish = () => {
+    const text = prompt.trim().toLowerCase()
+    if (!text) return
+    const ageMatch = text.match(/(?:age|aged|over|>=|≥|above)\s*(\d{1,3})/)
+    const hbaMatch = text.match(/(?:hba1c|a1c)[^0-9]{0,20}(\d{1,2}(?:\.\d{1,4})?)/)
+    const numMatch = text.match(/(?:>|above|over)\s*(\d{1,2}\.\d{1,4})/)
+    const codeMatch = text.match(/\b(\d{6,10})\b/)
+    const knownDrugs = ['metformin', 'lisinopril', 'insulin', 'atorvastatin', 'aspirin', 'amlodipine', 'losartan', 'glipizide']
+    const matchedDrug = knownDrugs.find(d => text.includes(d))
+
+    const changes: string[] = []
+    const wantsDiagOnly = text.includes('diagnosis only') || (text.includes('diabetes') && !matchedDrug && !hbaMatch)
+    const wantsDrugOnly = text.includes('drug only') || text.includes('medication only')
+    const wantsLabOnly = text.includes('lab only') || (Boolean(hbaMatch) && !matchedDrug && !text.includes('diabetes'))
+
+    if (wantsDiagOnly) {
+      onModeChange('diagnosis')
+      onDiagnosisChange(codeMatch?.[1] ?? '44054006')
+      changes.push(`mode=diagnosis (${codeMatch?.[1] ?? '44054006'})`)
+    } else if (wantsDrugOnly && matchedDrug) {
+      onModeChange('drug')
+      onDrugChange(matchedDrug)
+      changes.push(`mode=drug (${matchedDrug})`)
+    } else if (wantsLabOnly && (hbaMatch || numMatch)) {
+      const th = hbaMatch?.[1] ?? numMatch?.[1] ?? '5.7'
+      onModeChange('lab')
+      onThresholdChange(th)
+      changes.push(`mode=lab (>${th}%)`)
+    } else {
+      onModeChange('official')
+      if (codeMatch) {
+        onDiagnosisChange(codeMatch[1])
+        changes.push(`diagnosis=${codeMatch[1]}`)
+      } else if (text.includes('diabetes')) {
+        onDiagnosisChange('44054006')
+        changes.push('diagnosis=44054006')
+      }
+      if (matchedDrug) {
+        onDrugChange(matchedDrug)
+        changes.push(`drug=${matchedDrug}`)
+      }
+      if (ageMatch) {
+        onAgeChange(ageMatch[1])
+        changes.push(`min_age=${ageMatch[1]}`)
+      }
+      const th = hbaMatch?.[1] ?? numMatch?.[1]
+      if (th) {
+        onThresholdChange(th)
+        changes.push(`HbA1c>${th}%`)
+      }
+    }
+    setParsedNote(
+      changes.length
+        ? `Mapped deterministically (no LLM, no raw SQL): ${changes.join(', ')}. Review below and click Run query.`
+        : 'No recognized fields matched. Try: "adults over 45 on metformin with HbA1c above 6.5".',
+    )
+  }
 
   const copySql = async () => {
     if (!result) return
@@ -83,6 +143,27 @@ export function ResearchPage({
             }
           }}
         >
+          <form
+            className="nl-bar"
+            onSubmit={e => {
+              e.preventDefault()
+              parsePlainEnglish()
+            }}
+          >
+            <Sparkles size={14} className="nl-icon" aria-hidden="true" />
+            <input
+              type="text"
+              value={prompt}
+              onChange={e => setPrompt(e.target.value)}
+              placeholder='Plain English → rules, e.g. "adults over 45 on metformin with HbA1c above 6.5"'
+              aria-label="Plain English cohort parser"
+            />
+            <Button type="submit" variant="outline" size="sm">
+              Parse rules
+            </Button>
+          </form>
+          {parsedNote && <div className="nl-note">{parsedNote}</div>}
+
           <div className="sheet-pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <div className="seg-bar" role="group" aria-label="Query mode">
               {(['official', 'diagnosis', 'drug', 'lab'] as const).map(m => (

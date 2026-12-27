@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, CheckCircle2, Copy, FileText, Play } from 'lucide-react'
+import { Check, CheckCircle2, Copy, FileText, Play, Printer } from 'lucide-react'
 import { Button } from './ui/button'
 import { type Dataset, type Lab, type PageId, type Result, totalSourceRows } from '../types'
 
@@ -87,7 +87,10 @@ export function EvidencePage({
             <h2 className="section-title">Reproducible evidence dossier</h2>
             <p className="section-sub">Exports aggregate result, rule version, dataset hash, SQL and lab outcomes</p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} className="no-print">
+            <Button variant="outline" size="sm" onClick={() => window.print()}>
+              <Printer size={12} /> Print / Save PDF
+            </Button>
             <Button variant="outline" size="sm" onClick={copySummary} disabled={!dataset}>
               {copiedSummary ? <Check size={12} /> : <Copy size={12} />}
               {copiedSummary ? 'Copied line' : 'Copy summary'}
@@ -138,7 +141,7 @@ export function EvidencePage({
         </div>
       </section>
 
-      <section className="section">
+      <section className="section no-print">
         <div className="section-head">
           <div>
             <h2 className="section-title">Illustrative preparation time comparison</h2>
@@ -202,6 +205,28 @@ export function EvidencePage({
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="print-only audit-sheet">
+        <div className="audit-sheet-head">
+          <div>
+            <h2>ClinicaVault — Aggregate Clinical Audit Summary</h2>
+            <p>Synthetic dataset: Coherent Data Set (MITRE, CC BY 4.0) · Local prototype</p>
+          </div>
+          <span>{dataset?.rule_version ?? 'unpublished'}</span>
+        </div>
+        <dl className="audit-sheet-meta">
+          <div><dt>Dataset fingerprint</dt><dd>{dataset?.dataset_version ?? '—'}</dd></div>
+          <div><dt>Official cohort</dt><dd>{result ? (result.suppressed ? 'Withheld' : `${result.count} distinct patients`) : 'Not executed'}</dd></div>
+          <div><dt>Raw-CSV verification</dt><dd>{dataset?.reference_matches ? 'Exact agreement' : 'Pending'}</dd></div>
+          <div><dt>Synthetic test suite</dt><dd>{lab ? `${lab.passed}/${lab.total} passed` : 'Not executed'}</dd></div>
+          <div><dt>Privacy policy</dt><dd>k ≥ 10 · HMAC-SHA256 · cross-version overlap guard</dd></div>
+          <div><dt>Date shifting</dt><dd>{dataset?.date_shifted ? 'Enabled (1,461-day invariant)' : 'Off (optional --shift-dates)'}</dd></div>
+        </dl>
+        <p className="audit-sheet-foot">
+          No patient identifiers, raw CSV rows, or intermediate cohorts appear in this dossier.
+          Prototype without authentication, regulatory certification, or differential privacy.
+        </p>
       </section>
     </>
   )

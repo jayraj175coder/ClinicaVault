@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, FolderInput, Play, RefreshCw } from 'lucide-react'
+import { Check, CheckCircle2, FolderInput, Play, RefreshCw } from 'lucide-react'
 import {
   Bar,
   BarChart,
@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import { Button } from './ui/button'
+import { RuleRegistryPanel } from './RuleRegistryPanel'
 import {
   type Dataset,
   type PageId,
@@ -28,8 +29,12 @@ type Props = {
   status: Status | null
   schemas: SchemaTable[] | null
   folder: string
+  dryRun: boolean
+  shiftDates: boolean
   busy: boolean
   onFolderChange: (val: string) => void
+  onDryRunChange: (val: boolean) => void
+  onShiftDatesChange: (val: boolean) => void
   onImport: () => void
   onNavigate: (page: PageId) => void
 }
@@ -68,8 +73,12 @@ export function AutopilotPage({
   status,
   schemas,
   folder,
+  dryRun,
+  shiftDates,
   busy,
   onFolderChange,
+  onDryRunChange,
+  onShiftDatesChange,
   onImport,
   onNavigate,
 }: Props) {
@@ -129,9 +138,46 @@ export function AutopilotPage({
               </div>
               <Button type="submit" disabled={busy || status?.running}>
                 {status?.running ? <RefreshCw size={14} className="spin" /> : <FolderInput size={14} />}
-                {busy ? 'Starting…' : status?.running ? 'Importing…' : 'Validate & import'}
+                {busy
+                  ? 'Starting…'
+                  : status?.running
+                    ? 'Running…'
+                    : dryRun
+                      ? 'Run dry-run preflight'
+                      : 'Validate & import'}
               </Button>
             </form>
+            <div className="import-options">
+              <label className="check-pill">
+                <input
+                  type="checkbox"
+                  checked={dryRun}
+                  onChange={e => onDryRunChange(e.target.checked)}
+                />
+                <span>Dry-run only <small>(preflight without replacing live DB)</small></span>
+              </label>
+              <label className="check-pill">
+                <input
+                  type="checkbox"
+                  checked={shiftDates}
+                  onChange={e => onShiftDatesChange(e.target.checked)}
+                />
+                <span>Shift dates <small>(HMAC ±4k-yr / 1,461-day invariant shift)</small></span>
+              </label>
+            </div>
+            {status?.dry_run_result && (
+              <div className="dry-run-banner" role="status">
+                <CheckCircle2 size={15} />
+                <div>
+                  <strong>Dry-run passed (live database unchanged)</strong>
+                  <span>
+                    version {status.dry_run_result.dataset_version} · {status.dry_run_result.elapsed_seconds.toFixed(1)}s ·
+                    reference {status.dry_run_result.reference_matches ? 'matched' : 'disagreed'} ·
+                    date-shifted: {status.dry_run_result.date_shifted ? 'yes' : 'no'}
+                  </span>
+                </div>
+              </div>
+            )}
             {status?.running && (
               <p className="diff-note" style={{ marginTop: 10 }}>
                 <strong>{status.stage}</strong> — {status.processed.toLocaleString()} rows processed in batches of 50,000.
@@ -397,6 +443,8 @@ export function AutopilotPage({
           )}
         </div>
       </section>
+
+      <RuleRegistryPanel />
     </>
   )
 }

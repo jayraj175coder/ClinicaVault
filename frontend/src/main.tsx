@@ -109,6 +109,8 @@ function App() {
   const [schemas, setSchemas] = useState<SchemaTable[] | null>(null)
   const [error, setError] = useState('')
   const [folder, setFolder] = useState('')
+  const [dryRun, setDryRun] = useState(false)
+  const [shiftDates, setShiftDates] = useState(false)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const [history, setHistory] = useState<QueryHistoryItem[]>([])
@@ -177,9 +179,11 @@ function App() {
     setBusy(true)
     setError('')
     try {
-      await request('import', { folder })
-      setDataset(null)
-      setResult(null)
+      await request('import', { folder, dry_run: dryRun, shift_dates: shiftDates })
+      if (!dryRun) {
+        setDataset(null)
+        setResult(null)
+      }
       await load()
       navigate('autopilot')
     } catch (e) {
@@ -416,8 +420,12 @@ function App() {
             status={status}
             schemas={schemas}
             folder={folder}
+            dryRun={dryRun}
+            shiftDates={shiftDates}
             busy={busy}
             onFolderChange={setFolder}
+            onDryRunChange={setDryRun}
+            onShiftDatesChange={setShiftDates}
             onImport={startImport}
             onNavigate={navigate}
           />

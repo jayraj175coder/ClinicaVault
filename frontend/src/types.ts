@@ -15,6 +15,8 @@ export type Dataset = {
   reference_matches: boolean
   mapping_count: number
   published: boolean
+  date_shifted?: boolean
+  dry_run?: boolean
   tables: Record<string, TableAccounting>
   stages: { name: string; elapsed_seconds: number }[]
 }
@@ -27,6 +29,16 @@ export type Status = {
   error: string | null
   minimum_cohort: number
   rule_version: string
+  dry_run_result?: Dataset | null
+}
+
+export type RuleRegistry = {
+  rule_version: string
+  units: { code: string; canonical_unit: string; allowed_units: string[]; override: boolean }[]
+  medications: { code: string; generic: string; provenance: string }[]
+  conditions: string[]
+  counts: { observations: number; medications: number; conditions: number }
+  note: string
 }
 
 export type Result = {
