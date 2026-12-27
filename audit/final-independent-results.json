@@ -1,0 +1,130 @@
+{
+  "five_independent_questions": [
+    {
+      "query": {
+        "mode": "diagnosis",
+        "diagnosis": "15777000"
+      },
+      "independent_count": 1516,
+      "http": 200,
+      "released": 1516,
+      "suppressed": false,
+      "match_if_released": true
+    },
+    {
+      "query": {
+        "mode": "drug",
+        "drug": "lisinopril"
+      },
+      "independent_count": 830,
+      "http": 200,
+      "released": 830,
+      "suppressed": false,
+      "match_if_released": true,
+      "independent_correction": "Both RxNorm 314076 and 314077 are lisinopril; initial single-code calculation counted 731. Full description-based scan independently returned 830."
+    },
+    {
+      "query": {
+        "mode": "lab",
+        "threshold": "7.2"
+      },
+      "independent_count": 34,
+      "http": 200,
+      "released": 34,
+      "suppressed": false,
+      "match_if_released": true
+    },
+    {
+      "query": {
+        "threshold": "6.1"
+      },
+      "independent_count": 12,
+      "http": 200,
+      "released": 12,
+      "suppressed": false,
+      "match_if_released": true
+    },
+    {
+      "query": {
+        "min_age": 45,
+        "threshold": "5.7"
+      },
+      "independent_count": 19,
+      "http": 200,
+      "released": 19,
+      "suppressed": false,
+      "match_if_released": true
+    }
+  ],
+  "same_ledger_sequence": [
+    {
+      "query": {
+        "mode": "diagnosis",
+        "diagnosis": "15777000"
+      },
+      "count": 1516,
+      "suppressed": false
+    },
+    {
+      "query": {
+        "mode": "drug",
+        "drug": "lisinopril"
+      },
+      "count": 830,
+      "suppressed": false
+    },
+    {
+      "query": {
+        "mode": "lab",
+        "threshold": "7.2"
+      },
+      "count": null,
+      "suppressed": true
+    },
+    {
+      "query": {
+        "threshold": "6.1"
+      },
+      "count": null,
+      "suppressed": true
+    },
+    {
+      "query": {
+        "min_age": 45,
+        "threshold": "5.7"
+      },
+      "count": null,
+      "suppressed": true
+    }
+  ],
+  "modified_dataset": {
+    "initial_count": 12,
+    "after_one_change": null,
+    "withheld_reason": "cohort_overlap_or_complement"
+  },
+  "ledger": {
+    "group_sizes": [
+      12,
+      12
+    ],
+    "tokens_are_hex64": true,
+    "http_statuses": {
+      "/data/state/disclosure.sqlite": 404,
+      "/assets/../data/state/disclosure.sqlite": 404,
+      "/assets/%2e%2e/data/state/disclosure.sqlite": 404,
+      "/assets/%2e%2e%2f%2e%2e%2fdata%2fstate%2fdisclosure.sqlite": 404
+    },
+    "raw_ids_in_ledger": false
+  },
+  "denial_oracle": {
+    "unchanged": true,
+    "one_removed": false
+  },
+  "package": {
+    "entries": 56,
+    "integrity": true,
+    "excluded_types": true,
+    "outdated_browser_evidence": 14,
+    "current_evidence": 20
+  }
+}
