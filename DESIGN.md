@@ -1,6 +1,6 @@
 # ClinicaVault: design and limits
 
-**Purpose.** A clinical engineer imports four CSVs; an analyst builds a cohort and receives only an aggregate count; a privacy reviewer inspects controls and their limits. The seven-screen React/TypeScript UI uses Vite, Tailwind, a shadcn-style Radix/CVA button, Lucide and Recharts. FastAPI and DuckDB run locally in one service.
+**Purpose.** A clinical engineer imports four CSVs; an analyst builds a cohort and receives only an aggregate count; a privacy reviewer inspects controls and their limits. The five-screen React/TypeScript UI uses Vite, Tailwind, a shadcn-style Radix/CVA button, Lucide and Recharts. FastAPI and DuckDB run locally in one service.
 
 **Data flow.** Validate filenames/headers; inventory units and conflicting patient births; stream each CSV through explicit normalization; replace patient references with keyed tokens; write minimized staging tables and a rejection ledger; verify the official SQL against a separate source-CSV Python calculation; atomically replace the published database. A failed run preserves the previous publication. Full-file hashes identify the dataset; rule versions identify transformation logic. Accepted + rejected + removed duplicates must equal source rows.
 

@@ -3,12 +3,12 @@
     "count": 66,
     "suppressed": false,
     "minimum": 10,
-    "elapsed_ms": 303.72,
+    "elapsed_ms": 327.288,
     "definition": {
       "diagnosis": "44054006",
       "drug": "metformin",
       "lab": "4548-4",
-      "threshold": 5.7,
+      "threshold": "5.7",
       "min_age": 18,
       "relationship": "lab calendar date strictly after first drug date",
       "unit": "%"
@@ -32,12 +32,12 @@
       "minimum_cohort": 10,
       "aggregate_only": true,
       "identifier_fields": "discarded or keyed pseudonyms",
-      "overlap_risk": "Repeated queries can disclose differences."
+      "overlap_risk": "Persistent cohort partition guard spans reimports under the stable key and refuses releases creating a nonempty group below ten."
     },
     "limitations": [
       "Local prototype without authentication",
       "Conservative drug and unit normalization",
-      "No overlap-aware query budget or differential privacy",
+      "Guard requires preserved local ledger and subject key; denial, timing and external linkage risks remain; no differential privacy",
       "Independent raw-source comparison applies to the official preset"
     ],
     "reference_matches": true
@@ -283,14 +283,56 @@
         "expected": 16,
         "observed": 16,
         "passed": true
+      },
+      {
+        "name": "First safe cohort release",
+        "input": "12 of 24 synthetic people",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Overlapping singleton blocked",
+        "input": "11 of the prior 12 synthetic people",
+        "expected": false,
+        "observed": false,
+        "passed": true
+      },
+      {
+        "name": "Complement singleton blocked",
+        "input": "23 of 24 synthetic people",
+        "expected": false,
+        "observed": false,
+        "passed": true
+      },
+      {
+        "name": "Identical release allowed",
+        "input": "repeat same 12 synthetic people",
+        "expected": true,
+        "observed": true,
+        "passed": true
+      },
+      {
+        "name": "Cross-version singleton blocked",
+        "input": "same cohort minus one after reimport",
+        "expected": false,
+        "observed": false,
+        "passed": true
+      },
+      {
+        "name": "Cross-version stable release",
+        "input": "same cohort after reimport",
+        "expected": true,
+        "observed": true,
+        "passed": true
       }
     ],
-    "passed": 14,
-    "total": 14,
+    "passed": 20,
+    "total": 20,
     "differencing": {
       "example": "Synthetic example: two released counts of 12 and 11 reveal a one-person difference.",
-      "implemented": "Minimum 10; allowlisted aggregate criteria; no subject, arbitrary SQL or date-range filters.",
-      "remaining": "Threshold suppression alone does not prevent overlapping-query disclosure. Repeated releases remain a risk.",
+      "implemented": "Minimum 10; persistent membership partition checks; allowlisted aggregate criteria.",
+      "remaining": "Key or ledger loss, denial signals, external information and timing remain risks.",
       "proposed": "Authentication, audit review, overlap-aware query budgets, approved cohort releases and calibrated differential privacy."
     }
   }
