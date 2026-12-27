@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from decimal import Decimal, InvalidOperation, localcontext
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 RULE_VERSION = 'calendar-v1.4'
 VOCABULARY = json.loads(Path(__file__).with_name('vocabulary.json').read_text(encoding='utf-8'))
@@ -38,6 +38,29 @@ def calendar(value, optional=False):
 
 def pseudonym(identifier, key):
     return hmac.new(key, identifier.encode(), hashlib.sha256).hexdigest()
+
+
+def patient_shift_days(identifier, key, min_year=None, max_year=None):
+    """Deterministic per-patient shift as an exact multiple of 4 Gregorian years (1,461 days).
+
+    Within 1901..2099 every 4-year block contains exactly one leap day, so shifting by
+    1,461 * k days shifts all dates for a patient by the exact same day count while
+    preserving month/day, leap days (Feb 29), completed age, and relative day ordering.
+    """
+    digest = hmac.new(key, b'date-shift-v1:' + identifier.encode(), hashlib.sha256).digest()
+    choices = [k for k in range(-7, 8) if k != 0]
+    if min_year is not None and max_year is not None:
+        safe = [k for k in choices if 1901 <= min_year + 4 * k and max_year + 4 * k <= 2099]
+        if safe:
+            choices = safe
+    k = choices[int.from_bytes(digest[:4], 'big') % len(choices)]
+    return k * 1461
+
+
+def shift_iso_date(iso_date, shift_days):
+    if iso_date is None or not shift_days:
+        return iso_date
+    return (date.fromisoformat(iso_date) + timedelta(days=shift_days)).isoformat()
 
 
 def finite_number(value):

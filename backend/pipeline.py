@@ -11,7 +11,10 @@ from pathlib import Path
 
 import duckdb
 
-from .core import REQUIRED, RULE_VERSION, InvalidRow, calendar, finite_number, generic_name, pseudonym, VOCABULARY
+from .core import (
+    REQUIRED, RULE_VERSION, InvalidRow, calendar, finite_number,
+    generic_name, patient_shift_days, pseudonym, shift_iso_date, VOCABULARY,
+)
 
 DDL = {
     'patients': 'subject VARCHAR PRIMARY KEY, birth DATE',
@@ -21,7 +24,7 @@ DDL = {
 }
 
 
-def ingest(folder, state_dir, progress=lambda event: None):
+def ingest(folder, state_dir, progress=lambda event: None, *, shift_dates=False, dry_run=False):
     start = time.perf_counter()
     folder, state = Path(folder), Path(state_dir)
     state.mkdir(parents=True, exist_ok=True)
@@ -41,8 +44,17 @@ def ingest(folder, state_dir, progress=lambda event: None):
     key = key_path.read_bytes()
     if len(key) < 32:
         raise ValueError('Pseudonym key must contain at least 32 bytes')
-    report = {'rule_version': RULE_VERSION, 'tables': {}, 'stages': [], 'mapping': [], 'units': {}, 'reference_count': None}
-    subjects, births = {}, {}
+    report = {
+        'rule_version': RULE_VERSION,
+        'date_shifted': bool(shift_dates),
+        'dry_run': bool(dry_run),
+        'tables': {},
+        'stages': [],
+        'mapping': [],
+        'units': {},
+        'reference_count': None,
+    }
+    subjects, births, shifts = {}, {}, {}
     candidates = defaultdict(set)
     with (folder / 'patients.csv').open(encoding='utf-8-sig', newline='') as f:
         for row in csv.DictReader(f):
@@ -104,11 +116,13 @@ def ingest(folder, state_dir, progress=lambda event: None):
                                     if identity in births and births[identity] != birth:
                                         raise InvalidRow('conflicting_patient_birth')
                                     subject = pseudonym(identity, key)
-                                    values = (subject, birth)
+                                    shift = patient_shift_days(identity, key, min_year=int(birth[:4]), max_year=2030) if shift_dates else 0
+                                    values = (subject, shift_iso_date(birth, shift))
                                 else:
                                     if identity not in subjects:
                                         raise InvalidRow('unknown_patient')
                                     subject = subjects[identity]
+                                    shift = shifts.get(identity, 0)
                                     if not row['CODE']:
                                         raise InvalidRow('missing_code')
                                     if row['CODE'] not in VOCABULARY[table]:
@@ -116,11 +130,12 @@ def ingest(folder, state_dir, progress=lambda event: None):
                                     event = calendar(row['DATE' if table == 'observations' else 'START'])
                                     if event < births[identity]:
                                         raise InvalidRow('event_before_birth')
+                                    shifted_event = shift_iso_date(event, shift)
                                     if table in ('conditions', 'medications'):
                                         stop = calendar(row.get('STOP', ''), optional=True)
                                         if stop and stop < event:
                                             raise InvalidRow('stop_before_start')
-                                        values = (subject, event, stop, row['CODE'])
+                                        values = (subject, shifted_event, shift_iso_date(stop, shift), row['CODE'])
                                         if table == 'medications':
                                             generic = 'metformin hydrochloride' if row['CODE'] == '860975' else VOCABULARY['medications'][row['CODE']][0]
                                             mappings[(row['CODE'], generic)] = generic
@@ -138,13 +153,13 @@ def ingest(folder, state_dir, progress=lambda event: None):
                                         number = finite_number(row['VALUE']) if kind == 'numeric' else None
                                         # Text payloads are intentionally not published (could contain identifiers).
                                         value_key = str(number) if kind == 'numeric' else row['VALUE']
-                                        values = (subject, event, row['CODE'], number, unit, kind, pseudonym(value_key, key))
+                                        values = (subject, shifted_event, row['CODE'], number, unit, kind, pseudonym(value_key, key))
                                 digest = hashlib.sha256(repr(values).encode()).digest()
                                 if digest in seen:
                                     raise InvalidRow('normalized_duplicate')
                                 seen.add(digest)
                                 if table == 'patients':
-                                    subjects[identity], births[identity] = subject, birth
+                                    subjects[identity], births[identity], shifts[identity] = subject, birth, shift
                                 writer.writerow(values)
                                 counts['accepted'] += 1
                             except InvalidRow as exc:
@@ -175,12 +190,16 @@ def ingest(folder, state_dir, progress=lambda event: None):
                     json.dump(db.execute('SELECT * FROM rejections').fetchall(), ledger)
                 raise ValueError('Independent reference disagrees; publication refused')
             report['elapsed_seconds'] = round(time.perf_counter() - start, 3)
-            report['published'] = True
+            report['published'] = not dry_run
             db.execute('CREATE TABLE metadata (document JSON)')
             db.execute('INSERT INTO metadata VALUES (?)', [json.dumps(report)])
         finally:
             db.close()
-        # Atomic replacement leaves the previous published database intact on failure.
-        os.replace(tmp / 'clinical.duckdb', state / 'clinical.duckdb')
-    progress({'stage': 'Published', 'processed': sum(t['input'] for t in report['tables'].values())})
+        if not dry_run:
+            # Atomic replacement leaves the previous published database intact on failure.
+            os.replace(tmp / 'clinical.duckdb', state / 'clinical.duckdb')
+    progress({
+        'stage': 'Dry-run verified (not published)' if dry_run else 'Published',
+        'processed': sum(t['input'] for t in report['tables'].values()),
+    })
     return report

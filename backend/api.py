@@ -48,6 +48,8 @@ def metadata():
 def safe_report(report):
     # Accounting is about rows, not distinct patients; small cell counts still withheld.
     result = {k: report[k] for k in ['rule_version', 'dataset_version', 'elapsed_seconds', 'reference_matches', 'published']}
+    result['date_shifted'] = bool(report.get('date_shifted', False))
+    result['dry_run'] = bool(report.get('dry_run', False))
     result['tables'] = {name: {**{k: safe_count(v) for k, v in table.items() if k != 'reasons'},
                                'reasons': {reason: safe_count(n) for reason, n in table['reasons'].items()}} for name, table in report['tables'].items()}
     for name, table in report['tables'].items():
@@ -65,6 +67,8 @@ def safe_report(report):
 class ImportRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     folder: str = Field(default='', max_length=1024)
+    dry_run: bool = False
+    shift_dates: bool = False
 
 
 class Query(BaseModel):
@@ -101,19 +105,62 @@ def schemas():
             'preview': 'Schema names only. Source patient values are never previewed.'}
 
 
+@app.get('/api/rules')
+def rules():
+    """Read-only non-identifying normalization rule and ontology registry."""
+    published_units = {}
+    published_mapping = []
+    if (STATE / 'clinical.duckdb').exists():
+        report = metadata()
+        published_units = report.get('units', {})
+        published_mapping = report.get('mapping', [])
+    units = [
+        {
+            'code': code,
+            'canonical_unit': published_units.get(code, allowed[0] if allowed else ''),
+            'allowed_units': allowed,
+            'override': code == '4548-4',
+        }
+        for code, allowed in sorted(VOCABULARY['observations'].items())
+    ]
+    meds = published_mapping or [
+        {
+            'code': code,
+            'generic': 'metformin hydrochloride' if code == '860975' else labels[0],
+            'provenance': 'explicit description parser v1; not terminology-service validated',
+        }
+        for code, labels in sorted(VOCABULARY['medications'].items())
+    ]
+    conditions = sorted(VOCABULARY['conditions'])
+    return {
+        'rule_version': RULE_VERSION,
+        'units': units,
+        'medications': meds,
+        'conditions': conditions,
+        'counts': {
+            'observations': len(units),
+            'medications': len(meds),
+            'conditions': len(conditions),
+        },
+        'note': 'Pure non-identifying rule ontology. Zero patient counts or values.',
+    }
+
+
 @app.post('/api/import', status_code=202)
 def import_folder(request: ImportRequest):
     folder = Path(request.folder) if request.folder else DEFAULT_FOLDER
     with lock:
         if job['running']:
             raise HTTPException(409, 'An import is already running.')
-        job.update(running=True, stage='Validating folder', processed=0, error=None)
+        job.update(running=True, stage='Dry-run preflight' if request.dry_run else 'Validating folder', processed=0, error=None, dry_run_result=None)
     def progress(event):
         with lock:
             job.update(event)
     def work():
         try:
-            ingest(folder, STATE, progress)
+            report = ingest(folder, STATE, progress, shift_dates=request.shift_dates, dry_run=request.dry_run)
+            if request.dry_run:
+                progress({'dry_run_result': safe_report(report)})
         except Exception:
             # No source values, paths or exception payloads leave the trust boundary.
             progress({'stage': 'Import failed', 'error': 'Import failed validation or verification. Confirm all four required files, headers, dates and units. The previous publication is preserved.'})
@@ -121,7 +168,7 @@ def import_folder(request: ImportRequest):
             with lock:
                 job['running'] = False
     threading.Thread(target=work, daemon=True).start()
-    return {'accepted': True}
+    return {'accepted': True, 'dry_run': request.dry_run, 'shift_dates': request.shift_dates}
 
 
 @app.post('/api/research')
