@@ -1,52 +1,514 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { PanelLeftClose, PanelLeftOpen, Activity, ArrowDown, ArrowRight, Check, CheckCircle2, ChevronRight, CircleHelp, Database, FileCheck2, FileText, FlaskConical, FolderInput, GitBranch, LayoutDashboard, LockKeyhole, Play, RefreshCw, ShieldCheck, Sparkles, TestTube2, TriangleAlert, Workflow } from 'lucide-react'
-import { BarChart, Bar, Cell, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import {
+  FileCheck2,
+  FlaskConical,
+  Layers,
+  LayoutGrid,
+  Play,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  TriangleAlert,
+} from 'lucide-react'
 import { Button } from './components/ui/button'
+import { OverviewPage } from './components/OverviewPage'
+import { AutopilotPage } from './components/AutopilotPage'
+import { ResearchPage } from './components/ResearchPage'
+import { PrivacyLabPage } from './components/PrivacyLabPage'
+import { EvidencePage } from './components/EvidencePage'
+import { CommandPalette } from './components/CommandPalette'
+import {
+  type Dataset,
+  type Lab,
+  type PageId,
+  type QueryHistoryItem,
+  type Result,
+  type SchemaTable,
+  type Status,
+  fmtShort,
+  modeLabels,
+  totalSourceRows,
+} from './types'
 import './styles.css'
 
-type Count = {count:number|null;suppressed:boolean;minimum:number}
-type Table = Record<'input'|'accepted'|'rejected'|'duplicates',Count> & {reasons:Record<string,Count>}
-type Dataset = {dataset_version:string;rule_version:string;elapsed_seconds:number;reference_matches:boolean;mapping_count:number;published:boolean;tables:Record<string,Table>;stages:{name:string;elapsed_seconds:number}[]}
-type Status = {running:boolean;stage:string;processed:number;available:boolean;error:string|null;minimum_cohort:number;rule_version:string}
-type Result = {count:number|null;suppressed:boolean;minimum:number;elapsed_ms:number;dataset_version:string;rule_version:string;reference_matches:boolean|null;definition:Record<string,unknown>;sql:string;parameters:unknown[];evidence:string}
-type Lab = {cases:{name:string;input:string;expected:unknown;observed:unknown;passed:boolean}[];passed:number;total:number;differencing:Record<string,string>}
-const pages = [{name:'Overview',icon:LayoutDashboard},{name:'Data Autopilot',icon:Workflow},{name:'Research Studio',icon:FlaskConical},{name:'Privacy and Testing Lab',icon:ShieldCheck},{name:'Evidence and Impact',icon:FileCheck2}]
-async function request<T>(path:string, body?:unknown):Promise<T>{const r=await fetch('/api/'+path,body!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);if(!r.ok){let message='The request could not be completed.';try{const e=await r.json();if(typeof e.detail==='string')message=e.detail;else message='Check the query fields and try again.'}catch{}throw new Error(message)}return r.json()}
-const fmt=(n:Count|undefined)=>n?.count==null?'Suppressed':n.count.toLocaleString()
-function Tag({children,tone='teal'}:{children:React.ReactNode;tone?:string}){return <span className={'tag '+tone}>{children}</span>}
-function Panel({title,subtitle,children,action}:{title:string;subtitle?:string;children:React.ReactNode;action?:React.ReactNode}){return <section className="panel"><div className="panel-heading"><div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div>{action}</div>{children}</section>}
-function App(){
- const [collapsed,setCollapsed]=useState(false),[page,setPage]=useState('Overview'),[status,setStatus]=useState<Status|null>(null),[dataset,setDataset]=useState<Dataset|null>(null),[error,setError]=useState(''),[folder,setFolder]=useState(''),[busy,setBusy]=useState(false),[result,setResult]=useState<Result|null>(null),[lab,setLab]=useState<Lab|null>(null),[labBusy,setLabBusy]=useState(false),[transform,setTransform]=useState('date'),[mode,setMode]=useState('official'),[diagnosis,setDiagnosis]=useState('44054006'),[drug,setDrug]=useState('metformin'),[threshold,setThreshold]=useState('5.7'),[age,setAge]=useState('18'),[manualMinutes,setManualMinutes]=useState('30'),[schemas,setSchemas]=useState<{tables:{name:string;required:string[];relationship:string}[]}|null>(null)
- const load=async()=>{try{const s=await request<Status>('status');setStatus(s);if(s.available)setDataset(await request<Dataset>('dataset'));setError('')}catch(e){setError((e as Error).message)}}
- useEffect(()=>{load();request<typeof schemas>('schemas').then(setSchemas).catch(()=>{});const timer=setInterval(load,2500);return()=>clearInterval(timer)},[])
- const startImport=async()=>{setBusy(true);setError('');try{await request('import',{folder});setDataset(null);setResult(null);await load();setPage('Data Autopilot')}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- const query=async()=>{setBusy(true);setResult(null);setError('');try{setResult(await request<Result>('research',{mode,diagnosis,drug,lab:'4548-4',threshold:threshold,min_age:Number(age)}))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- const runTests=async()=>{setLabBusy(true);setError('');try{setLab(await request<Lab>('tests',{}))}catch(e){setError((e as Error).message)}finally{setLabBusy(false)}}
- const download=()=>{if(!result)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({research:result,publication:dataset?.dataset_version===result.dataset_version?dataset:null,synthetic_tests:lab},null,2)],{type:'application/json'}));a.download='clinicavault-aggregate-evidence.json';a.click();URL.revokeObjectURL(a.href)}
- const total=dataset&&Object.values(dataset.tables).every(t=>t.input.count!==null)?Object.values(dataset.tables).reduce((n,t)=>n+t.input.count!,0):null
- const transformExamples:Record<string,{before:string;after:string;why:string}>= {date:{before:'2020-01-01T23:00:00-05:00',after:'2020-01-01',why:'Validate the full timestamp, then preserve the written calendar day. No UTC conversion.'},drug:{before:'24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet',after:'metformin hydrochloride',why:'Extract explicitly named ingredients. No brand-to-generic inference or external terminology validation.'},identity:{before:'synthetic-person-001',after:'HMAC-SHA256(local secret, synthetic token)',why:'A stable keyed token joins the tables. Direct identifiers never enter the published schema.'}}
- const go=(name:string)=>{setPage(name);setError('');window.scrollTo({top:0})}
- return <div className={`app-shell ${collapsed?'collapsed':''}`}><aside className="sidebar"><a href="#overview" className="brand" onClick={()=>go('Overview')}><span className="brand-icon"><ShieldCheck size={23}/></span><span className="brand-name">Clinica<span className="brand-light">Vault</span><small>CLINICAL DATA PLATFORM</small></span></a><button className="collapse-control" aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button><div className="workspace"><span className="workspace-icon">CV</span><div>Research workspace<small>Local · Synthetic data</small></div><LockKeyhole size={14}/></div><p className="nav-label">WORKSPACE</p><nav aria-label="Main navigation">{pages.map(({name,icon:Icon})=><button key={name} onClick={()=>go(name)} className={page===name?'active':''} title={name} aria-current={page===name?'page':undefined}><Icon size={18}/><span className="nav-name">{name}</span>{name==='Research Studio'&&<span className="nav-dot"/>}</button>)}</nav><div className="sidebar-bottom"><div className="privacy-note"><ShieldCheck size={18}/><div>Private by design<small>Aggregate research. Local data.</small></div></div><div className="profile"><div className="avatar">CR</div><div>Clinical researcher<small>Local workspace operator</small></div></div></div></aside>
- <div className="main-shell"><header className="topbar"><span>Workspace <ChevronRight size={13}/> <strong>{page}</strong></span><div><span className="local-dot"/> {status?.running?'Processing':dataset?'Dataset ready':'Awaiting import'} <span className="top-divider"/> <button className="icon-button" aria-label="Open privacy explanation" onClick={()=>go('Privacy and Testing Lab')}><CircleHelp size={18}/></button><span className="avatar small">CR</span></div></header><main id="main"><div className="page-heading"><div><div className="eyebrow">CLINICAVAULT / {page==='Overview'?'WORKSPACE':page.toUpperCase()}</div><h1>{page==='Overview'?'Clinical data. Research ready.':page}</h1><p>{({Overview:'Deliver a verified clinical research answer from fragmented CSVs.','Data Autopilot':'Clinical Data Autopilot scans, normalizes, protects and accounts for every source row.','Research Studio':'TrustLens Research Studio turns clinical criteria into a verified aggregate answer.','Privacy and Testing Lab':'Privacy Firewall protects patient identities and tests the controls using synthetic inputs.','Evidence and Impact':'Review measured processing, research and testing outcomes and export reproducible evidence.'} as Record<string,string>)[page]}</p></div><div className="heading-action">{page==='Overview'?<Button onClick={()=>go('Research Studio')}><FlaskConical size={16}/>Open Research Studio<ArrowRight size={16}/></Button>:<Tag tone={status?.running?'amber':dataset?'teal':'slate'}><span className="dot"/>{status?.running?'Processing':dataset?'Dataset published':'Awaiting import'}</Tag>}</div></div>
- {error&&<div role="alert" className="alert"><TriangleAlert size={18}/>{error}<Button variant="outline" size="sm" onClick={load}>Retry connection</Button></div>}{status?.error&&<div role="alert" className="alert"><TriangleAlert size={18}/>{status.error}<button onClick={()=>go('Data Autopilot')}>Review import</button></div>}
- {!status&&!error&&<div className="empty" role="status"><RefreshCw className="spin"/>Connecting to the local clinical service…</div>}
- {page==='Overview'&&<><div className="hero"><div><Tag tone="light"><ShieldCheck size={13}/>PRIVACY-FIRST CLINICAL RESEARCH</Tag><h2>From clinical CSVs<br/>to verified research.</h2><p>Import four files with Data Autopilot, build a cohort in TrustLens,<br/>then verify privacy and share the evidence.</p><Button onClick={()=>go(dataset?'Research Studio':'Data Autopilot')}>{dataset?'Explore the research question':'Connect your dataset'}<ArrowRight size={16}/></Button></div><div className="hero-diagram" aria-label="Four clinical files join through protected subject tokens"><div className="diagram-sources">{['Patients','Diagnoses','Medications','Observations'].map(n=><span key={n}><Database size={14}/>{n}<ArrowRight size={13}/></span>)}</div><div className="diagram-vault"><ShieldCheck size={34}/><strong>ClinicaVault</strong><small>Validate · Protect · Publish</small></div></div></div>
- <div className="stats-grid">{[{label:'Patients in source',value:dataset?fmt(dataset.tables.patients.input):'—',fix:true,icon:Database,sub:'Synthetic patient records'},{label:'Clinical records',value:total?.toLocaleString()??'—',icon:Activity,sub:'Across four source files'},{label:'Observation duplicates',value:dataset?fmt(dataset.tables.observations.duplicates):'—',icon:FileCheck2,sub:'Removed by normalization'},{label:'Privacy release threshold',value:status?.minimum_cohort.toString()??'—',icon:ShieldCheck,sub:'Counts below 10 withheld'}].map((s,i)=><div className="stat-card" key={s.label}><span className="stat-label">{s.label}<s.icon size={17}/></span><strong>{i===0&&dataset?fmt(dataset.tables.patients.input):s.value}</strong><small>{s.sub}</small></div>)}</div>
- <div className="two-col"><Panel title="Your data, connected" subtitle="A single research model across four clinical domains" action={<button className="text-link" onClick={()=>go('Data Autopilot')}>View sources<ArrowRight size={14}/></button>}><div className="source-list">{['patients','conditions','medications','observations'].map((name,i)=><div className="source-row" key={name}><span className={'source-icon color-'+i}><Database size={18}/></span><div><strong>{name}.csv</strong><small>{['Patient birth dates and protected subject keys','SNOMED-coded diagnoses','Generic drug labels and start dates','LOINC-coded measurements and units'][i]}</small></div><div className="source-count">{dataset?fmt(dataset.tables[name].input):'Not imported'}<small>{dataset?'source rows':'Connect a folder'}</small></div><CheckCircle2 size={16} className={dataset?'teal-text':'muted'}/></div>)}</div><div className="panel-footer"><LockKeyhole size={14}/>Source identifiers are excluded from published tables.</div></Panel>
- <Panel title="Research, with a clear evidence trail" subtitle="OFFICIAL CHALLENGE QUESTION"><div className="question-card"><FlaskConical size={23}/><h3>Diabetes, metformin & HbA1c</h3><p>How many adults with type 2 diabetes had HbA1c above 5.7% after their first metformin date?</p><div className="criteria-tags"><Tag tone="slate">Age ≥ 18 at first start</Tag><Tag tone="slate">HbA1c &gt; 5.7%</Tag><Tag tone="slate">Strictly later day</Tag></div><Button variant="outline" onClick={()=>go('Research Studio')}>Build & run cohort<ArrowRight size={16}/></Button></div></Panel></div>
- <div className="workflow-title"><h2>From source data to defensible evidence</h2><p>Three connected capabilities for your research workflow.</p></div><div className="three-col">{[{icon:Workflow,title:'Clinical Data Autopilot',text:'Inspect stages, rejection reasons and complete row accounting.',target:'Data Autopilot'},{icon:ShieldCheck,title:'Privacy Firewall',text:'Understand pseudonymization, suppression and disclosure risk.',target:'Privacy and Testing Lab'},{icon:TestTube2,title:'TrustLens Research Studio',text:'Define a clinical cohort and verify the aggregate answer.',target:'Research Studio'}].map(s=><button className="feature-card" key={s.title} onClick={()=>go(s.target)}><s.icon size={20}/><h3>{s.title}</h3><p>{s.text}</p><ArrowRight size={16}/></button>)}</div></>}
- {page==='Data Autopilot'&&<><Panel title="Import a compatible local folder" subtitle="Required: patients.csv, conditions.csv, medications.csv and observations.csv"><div className="import-box"><span className="large-icon"><FolderInput size={32}/></span><h3>Your data stays in this local workspace</h3><p>Use the supplied dataset, or enter a folder accessible to the backend. Only sanitized schemas and aggregate accounting appear here.</p><label htmlFor="folder">Dataset folder (leave empty for the supplied dataset)</label><input id="folder" value={folder} onChange={e=>setFolder(e.target.value)} placeholder="Use supplied dataset, or enter an absolute local folder"/><Button onClick={startImport} disabled={busy||status?.running}><Play size={15}/>{busy?'Starting…':status?.running?'Import in progress':'Validate & import dataset'}</Button></div></Panel><Panel title="Required schemas & relationships" subtitle="Schema preview only; source patient values are never displayed"><div className="schema-grid">{schemas?.tables.map(t=><div className="schema-card" key={t.name}><Database size={20}/><h3>{t.name}.csv</h3><p>{t.relationship}</p>{t.required.map(c=><code key={c}>{c}</code>)}</div>)}</div><p className="explanation">Child PATIENT fields join to patients.Id inside the ingestion boundary. Published tables use a stable keyed subject token.</p></Panel></>}
- {page==='Data Autopilot'&&<><Panel title="Processing run" subtitle="Progress reflects work completed by the backend" action={<Button variant="outline" size="sm" onClick={()=>document.getElementById('folder')?.focus()}>Import dataset</Button>}><div className="run-status"><Workflow size={25}/><div><h3>{status?.stage??'Connecting…'}</h3><p>{status?.running?`${status.processed.toLocaleString()} rows processed in completed batches of 50,000.`:dataset?`Last publication: ${dataset.elapsed_seconds.toFixed(2)} seconds · version ${dataset.dataset_version}`:'No dataset has been published yet.'}</p></div>{status?.running&&<RefreshCw className="spin" size={20}/>}</div><div className="pipeline-steps">{['Inspect units','Normalize & validate','Pseudonymize','Verify research','Publish atomically'].map((s,i)=><div key={s}><span className={dataset&&!status?.running?'step done':'step'}>{dataset&&!status?.running?<Check size={16}/>:i+1}</span><strong>{s}</strong><small>{['Preflight schema and units','Dates, names, references, duplicates','Keyed tokens; identifiers discarded','SQL vs independent source calculation','Preserve prior version on failure'][i]}</small></div>)}</div></Panel><Panel title="Row accounting" subtitle="Input = accepted + rejected + removed duplicates">{dataset?<div className="table-scroll"><table><thead><tr><th>Source</th><th>Input</th><th>Accepted</th><th>Rejected</th><th>Duplicates removed</th></tr></thead><tbody>{Object.entries(dataset.tables).map(([name,t])=><tr key={name}><td>{name}.csv</td>{(['input','accepted','rejected','duplicates'] as const).map(k=><td key={k}>{fmt(t[k])}</td>)}</tr>)}</tbody></table></div>:<Empty action={()=>go('Data Autopilot')}/> }<div className="panel-footer">Small accounting cells are also withheld. Exact per-row accounting remains in the private local rejection ledger.</div></Panel></>}
- {page==='Data Autopilot'&&<><div className="two-col"><Panel title="Published record volume" subtitle="Accepted rows by clinical domain">{dataset?<div style={{height:260}}><ResponsiveContainer width="100%" height="100%"><BarChart data={Object.entries(dataset.tables).map(([name,t])=>({name,rows:t.accepted.count}))} margin={{left:0,right:20,top:20,bottom:10}}><CartesianGrid vertical={false} stroke="#e7ecef"/><XAxis dataKey="name" tick={{fontSize:11}}/><YAxis tick={{fontSize:11}} tickFormatter={n=>n>=1000?(n/1000).toFixed(0)+'k':n}/><Tooltip/><Bar dataKey="rows" radius={[5,5,0,0]}>{Object.keys(dataset.tables).map((n,i)=><Cell key={n} fill={['#0f766e','#4a9292','#84b8b1','#b7d5d0'][i]}/>)}</Bar></BarChart></ResponsiveContainer></div>:<Empty action={()=>go('Data Autopilot')}/>}</Panel><Panel title="Transformation explorer" subtitle="Synthetic examples only; no source patient values"><div className="segmented" role="group" aria-label="Transformation example">{['date','drug','identity'].map(t=><button key={t} className={transform===t?'selected':''} onClick={()=>setTransform(t)}>{t}</button>)}</div><div className="transform"><small>BEFORE · SYNTHETIC</small><code>{transformExamples[transform].before}</code><ArrowDown size={18}/><small>AFTER · NORMALIZED</small><code>{transformExamples[transform].after}</code><p>{transformExamples[transform].why}</p></div></Panel></div><Panel title="Quality decisions & resolutions" subtitle="Every removed record has a source row number and reason in the private ledger">{dataset?Object.entries(dataset.tables).flatMap(([table,t])=>Object.entries(t.reasons).map(([reason,n])=><div className="issue" key={table+reason}><TriangleAlert size={18}/><div><h3>{reason.replaceAll('_',' ')} <Tag tone="amber">{fmt(n)} rows</Tag></h3><p>Found in {table}. Retaining this row could distort clinical eligibility or duplicate evidence.</p><p><strong>Handling:</strong> {reason==='normalized_duplicate'?'Keep one normalized event; remove repeated event.':'Quarantine the row; do not publish it.'}</p><small>Verification: private rejection ledger and enforced input-accounting identity. {reason==='incompatible_unit'?'Unverified unit conversions are never applied.':''}</small></div></div>)):<Empty action={()=>go('Data Autopilot')}/>}<div className="panel-footer">Canonical units use the most frequent source unit per code, with % explicitly required for HbA1c. This is a conservative ingestion policy, not clinical terminology validation.</div></Panel></>}
- {page==='Privacy and Testing Lab'&&<><div className="privacy-banner"><ShieldCheck size={36}/><div><h2>Useful research. Controlled disclosure.</h2><p>Local pseudonymized tables support aggregate questions. They remain sensitive and are not anonymous.</p></div></div><div className="two-col">{[{title:'Stable keyed pseudonyms',icon:LockKeyhole,text:'HMAC-SHA256 replaces source patient IDs. A local secret makes tokens stable across runs. Names, addresses, encounter IDs and other direct identifiers are discarded.',proof:lab?`Key checks: ${lab.cases.filter(c=>['Stable keyed pseudonym','Key separation'].includes(c.name)&&c.passed).length}/2 passed.`:'Run Testing Lab to verify key stability and separation.'},{title:'Small-cohort suppression',icon:ShieldCheck,text:'The server withholds every count below 10, including zero. The API exposes no intermediate cohort counts, patient lists or patient-level downloads.',proof:lab?'Suppression boundaries executed in the current lab run.':'Run Testing Lab for counts of 0, 1, 9 and 10.'},{title:'Local access boundary',icon:Database,text:'Run the service on 127.0.0.1. Source files, pseudonym key and database remain local. The research API accepts only a validated, parameterized query vocabulary.',proof:'Authentication and production access control are not implemented.'},{title:'Independent evidence',icon:FileCheck2,text:'The official SQL is compared with a separate Python calculation over source CSVs before a version can be published.',proof:dataset?.reference_matches?'Verified for the published dataset.':'Requires a successful import.'}].map(s=><Panel key={s.title} title={s.title}><s.icon size={24} className="teal-text"/><p className="body-copy">{s.text}</p><div className="verification"><CircleHelp size={15}/>{s.proof}</div></Panel>)}</div><Panel title="Remaining risks & practical limits"><div className="risk-grid"><div><h3>Overlapping query disclosure</h3><p>Two released counts of 12 and 11 can reveal one person. The release guard checks prior cohorts and blocks queries that would split a group into fewer than ten people. Historical membership groups persist across imports under the same local key. Denial signals and external information remain risks.</p></div><div><h3>Pseudonymization is reversible by linkage</h3><p>Detailed dates and clinical histories remain in the private database. Protect the key and filesystem. This prototype has no regulatory compliance certification, authentication or multi-user authorization.</p></div></div></Panel></>}
- {page==='Research Studio'&&<div className="research-workspace"><Panel title="Define your clinical cohort" subtitle="The official question is preloaded. Individual criterion modes support simpler aggregate exploration." action={<Tag><FlaskConical size={13}/>Visual cohort builder</Tag>}><div className="query-mode"><label>Research mode<select value={mode} onChange={e=>{setMode(e.target.value);setResult(null)}}><option value="official">Combined cohort · official question</option><option value="diagnosis">Diagnosis count only</option><option value="drug">Drug count only</option><option value="lab">HbA1c threshold only</option></select></label><button className="text-link" onClick={()=>{setMode('official');setDiagnosis('44054006');setDrug('metformin');setThreshold('5.7');setAge('18');setResult(null)}}>Reset official question</button></div><div className="cohort-grid"><div className="criterion"><span>01 · DIAGNOSIS</span><h3>{diagnosis==='44054006'?'Type 2 diabetes':'Selected diagnosis'}</h3><label>SNOMED code<input disabled={mode==='drug'||mode==='lab'} value={diagnosis} onChange={e=>{setDiagnosis(e.target.value);setResult(null)}}/></label><small>Diagnosis at any date qualifies.</small></div><div className="criterion"><span>02 · MEDICATION</span><h3>First treatment</h3><label>Explicit generic name<input disabled={mode==='diagnosis'||mode==='lab'} value={drug} onChange={e=>{setDrug(e.target.value);setResult(null)}}/></label><small>Earliest START across matching drug rows.</small></div><div className="criterion"><span>03 · AGE AT START</span><h3>Age at treatment</h3><label>Minimum age<input disabled={mode!=='official'} type="number" min="0" max="120" value={age} onChange={e=>{setAge(e.target.value);setResult(null)}}/></label><small>Completed calendar years at first start.</small></div><div className="criterion"><span>04 · LABORATORY</span><h3>HbA1c · 4548-4</h3><label>Strictly greater than (%)<input disabled={mode==='diagnosis'||mode==='drug'} type="number" step="0.1" min="0" max="30" value={threshold} onChange={e=>{setThreshold(e.target.value);setResult(null)}}/></label><small>Percent units only. No guessed conversion.</small></div></div>{mode==='official'&&<div className="timeline"><div><span className="timeline-point"/><strong>First {drug || 'drug'} start</strong><small>Age evaluated on this day</small></div><div className="timeline-line"><span>strictly later calendar day<ArrowRight size={15}/></span></div><div><span className="timeline-point hollow"/><strong>Qualifying HbA1c</strong><small>At least one value &gt; {threshold}%</small></div></div>}<div className="query-footer"><span><LockKeyhole size={14}/>Aggregate result only · counts below 10 withheld</span><Button onClick={query} disabled={busy||!dataset||status?.running}><Play size={15}/>{busy?'Executing query…':'Run research query'}</Button></div></Panel><div className="research-output">{result?<Panel title="Research result" subtitle="Computed from the published clinical dataset" action={<Button variant="outline" size="sm" onClick={download}><FileText size={14}/>Export evidence</Button>}><div className="result-layout"><div className="result-number"><Tag tone={result.suppressed?'amber':'teal'}>{result.suppressed?'Privacy protected':'Aggregate released'}</Tag><strong>{result.suppressed?'Withheld':result.count?.toLocaleString()}</strong><p>{result.suppressed?'The count is withheld by the minimum cohort or overlap protection. No exact count is returned.':'distinct patients match this query'}</p></div><dl><dt>Query execution</dt><dd>{result.elapsed_ms} ms</dd><dt>Dataset version</dt><dd><code>{result.dataset_version}</code></dd><dt>Rule version</dt><dd>{result.rule_version}</dd><dt>Independent reference</dt><dd>{result.reference_matches===null?'Not evaluated for this modified query':result.reference_matches?'Agrees with official source calculation':'Disagreement'}</dd></dl></div><details><summary>Inspect query definition, parameterized SQL & evidence</summary><pre>{JSON.stringify({definition:result.definition,sql:result.sql,parameters:result.parameters,evidence:result.evidence},null,2)}</pre></details></Panel>:<div className="research-empty"><FlaskConical size={27}/><h3>{dataset?'Your question is ready to run':'Import a dataset to begin'}</h3><p>{dataset?'Results, timing and provenance will appear after execution.':'Connect your four CSV files in Data Autopilot.'}</p></div>}</div></div>}
- {page==='Privacy and Testing Lab'&&<><Panel title="Break the pipeline, safely" subtitle="Execute real assertions using isolated synthetic fixtures. No source patient data is displayed." action={<Button onClick={runTests} disabled={labBusy}><Play size={15}/>{labBusy?'Running synthetic tests…':'Run test suite'}</Button>}>{labBusy&&<div className="empty" role="status"><RefreshCw className="spin"/>Testing normalization, rejection accounting, privacy boundaries and query correctness…</div>}{lab?<><div className="test-summary"><Tag tone={lab.passed===lab.total?'teal':'amber'}>{lab.passed} / {lab.total} passed</Tag><span>Observed in this execution; synthetic evidence only.</span></div><div className="table-scroll"><table><thead><tr><th>Scenario / input</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>{lab.cases.map(c=><tr key={c.name}><td><strong>{c.name}</strong><small>{c.input}</small></td><td><code>{JSON.stringify(c.expected)}</code></td><td><code>{JSON.stringify(c.observed)}</code></td><td><Tag tone={c.passed?'teal':'amber'}>{c.passed?'Pass':'Fail'}</Tag></td></tr>)}</tbody></table></div></>:!labBusy&&<div className="empty"><TestTube2 size={30}/><h3>Verification starts with difficult inputs</h3><p>Impossible dates, unknown patient references, wrong units, duplicates and small cohorts.</p></div>}</Panel><Panel title="Differencing: why suppression is only one layer"><div className="difference-demo"><div><small>SYNTHETIC RELEASE A</small><strong>12</strong></div><span>−</span><div><small>SYNTHETIC RELEASE B</small><strong>11</strong></div><span>=</span><div className="risk-result"><small>INFERRED DIFFERENCE</small><strong>1 person</strong></div></div><p className="body-copy">Both queries pass a minimum-of-10 rule, yet their difference reveals a singleton. These are explanatory synthetic numbers, not research results.</p>{lab&&Object.entries(lab.differencing).map(([k,v])=><p className="body-copy" key={k}><strong>{k}: </strong>{v}</p>)}<div className="panel-footer">Implemented: threshold suppression and persistent membership partition checks. Future work: authenticated governance and differential privacy.</div></Panel></>}
- {page==='Data Autopilot'&&<Panel title="Ready for the next step" subtitle="A successful publication gives analysts a normalized dataset and an audit trail."><div className="query-footer"><span>{dataset?'Published version '+dataset.dataset_version:'Import a compatible folder to start.'}</span><Button disabled={!dataset||status?.running} onClick={()=>go('Research Studio')}>Open TrustLens Research Studio<ArrowRight size={16}/></Button></div></Panel>}
- {page==='Research Studio'&&<div className="query-footer"><span>Validate the privacy controls before sharing research evidence.</span><Button variant="outline" onClick={()=>go('Privacy and Testing Lab')}>Open Privacy Firewall<ArrowRight size={16}/></Button></div>}
- {page==='Privacy and Testing Lab'&&<div className="query-footer"><span>{lab?`${lab.passed}/${lab.total} checks passed in this execution`:'Run the synthetic tests to obtain verification evidence.'}</span><Button onClick={()=>go('Evidence and Impact')}>Review evidence<ArrowRight size={16}/></Button></div>}
- {page==='Evidence and Impact'&&<><Panel title="Measured technical outcomes" subtitle="Evidence from the current published dataset and this session"><div className="stats-grid" style={{padding:'0 22px'}}>{[{label:'Source rows',value:total?.toLocaleString()??'Awaiting import'},{label:'Pipeline execution',value:dataset?`${dataset.elapsed_seconds.toFixed(2)} s`:'Awaiting import'},{label:'Throughput',value:dataset&&total!==null?`${Math.round(total/dataset.elapsed_seconds).toLocaleString()} rows/s`:'Awaiting import'},{label:'Last query execution',value:result?`${result.elapsed_ms} ms`:'Awaiting query'},{label:'Synthetic checks passed',value:lab?`${lab.passed}/${lab.total}`:'Awaiting tests'}].map(m=><div className="stat-card" key={m.label}><span className="stat-label">{m.label}</span><strong>{m.value}</strong></div>)}</div><div className="query-footer"><span>{dataset?.reference_matches?'Official source comparison passed for this publication.':'Independent verification pending.'}</span><Button onClick={()=>go('Research Studio')}>Run research<ArrowRight size={16}/></Button></div></Panel><Panel title="Reproducible research report" subtitle="Share the aggregate result, query definition, rule version and measured execution time.">{result?<div className="query-footer"><span>{result.suppressed?'Result withheld':`${result.count} distinct patients`} · {result.dataset_version}</span><Button onClick={download}>Export evidence JSON<FileText size={16}/></Button></div>:<div className="empty"><p>Run a research query to create evidence.</p><Button onClick={()=>go('Research Studio')}>Open Research Studio</Button></div>}</Panel><Panel title="Illustrative analyst time savings" subtitle="Scenario estimate based on your assumption. This is not measured business performance."><div className="import-box"><label>Estimated manual preparation time (minutes)<input type="number" min="0" value={manualMinutes} onChange={e=>setManualMinutes(e.target.value)}/></label><p>Measured pipeline execution: {dataset?`${(dataset.elapsed_seconds/60).toFixed(2)} minutes`:'Awaiting import'}</p><h3>{dataset&&Number(manualMinutes)>=0?`${Math.max(0,Number(manualMinutes)-dataset.elapsed_seconds/60).toFixed(1)} minutes potential difference`:'Enter an estimate after import'}</h3><p>Assumes manual preparation is comparable to the measured pipeline run. Excludes review, setup and clinical validation.</p></div></Panel></>}
- <footer className="main-footer"><span><ShieldCheck size={13}/>ClinicaVault · Privacy-first clinical research</span><span>Synthetic data · Local prototype · No compliance certification</span></footer></main></div></div>
+const NAV_ITEMS: { id: PageId; icon: React.ElementType; label: string; title: string; subtitle: string }[] = [
+  {
+    id: 'overview',
+    icon: LayoutGrid,
+    label: 'Overview',
+    title: 'Coherent clinical cohort, normalized locally.',
+    subtitle: 'Four synthetic CSV tables converted into a pseudonymized DuckDB store with balanced accounting and aggregate-only queries.',
+  },
+  {
+    id: 'autopilot',
+    icon: Layers,
+    label: 'Autopilot',
+    title: 'Data Autopilot',
+    subtitle: 'Validate headers, normalize dates and generic names, quarantine incompatible units, and verify row accounting.',
+  },
+  {
+    id: 'research',
+    icon: FlaskConical,
+    label: 'Studio',
+    title: 'Research Studio',
+    subtitle: 'Compose validated aggregate queries with exact decimal precision, temporal checks and SQL provenance.',
+  },
+  {
+    id: 'privacy',
+    icon: ShieldCheck,
+    label: 'Privacy',
+    title: 'Privacy & Testing Lab',
+    subtitle: 'Inspect cryptographic pseudonymization, cross-version overlap protection and run isolated synthetic checks.',
+  },
+  {
+    id: 'evidence',
+    icon: FileCheck2,
+    label: 'Evidence',
+    title: 'Evidence & Impact',
+    subtitle: 'Measured throughput, query latency, verification status and reproducible JSON dossier export.',
+  },
+]
+
+async function request<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(
+    `/api/${path}`,
+    body !== undefined
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : undefined,
+  )
+  if (!res.ok) {
+    let message = 'The request could not be completed.'
+    try {
+      const e = await res.json()
+      if (typeof e.detail === 'string') message = e.detail
+      else message = 'Check the query fields and try again.'
+    } catch {
+      /* keep fallback message */
+    }
+    throw new Error(message)
+  }
+  return res.json()
 }
-function Empty({action}:{action:()=>void}){return <div className="empty"><Database size={30}/><h3>No published dataset yet</h3><p>Import a compatible local folder to see measured results.</p><Button variant="outline" onClick={action}>Go to Data onboarding<ArrowRight size={15}/></Button></div>}
-createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>)
+
+function BrandMark() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <ellipse cx="12" cy="12" rx="9" ry="4.4" transform="rotate(-38 12 12)" stroke="currentColor" strokeWidth="1.5" />
+      <ellipse cx="12" cy="12" rx="9" ry="4.4" transform="rotate(38 12 12)" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+    </svg>
+  )
+}
+
+function App() {
+  const [page, setPage] = useState<PageId>('overview')
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [status, setStatus] = useState<Status | null>(null)
+  const [dataset, setDataset] = useState<Dataset | null>(null)
+  const [schemas, setSchemas] = useState<SchemaTable[] | null>(null)
+  const [error, setError] = useState('')
+  const [folder, setFolder] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<Result | null>(null)
+  const [history, setHistory] = useState<QueryHistoryItem[]>([])
+  const [lab, setLab] = useState<Lab | null>(null)
+  const [labBusy, setLabBusy] = useState(false)
+  const [mode, setMode] = useState('official')
+  const [diagnosis, setDiagnosis] = useState('44054006')
+  const [drug, setDrug] = useState('metformin')
+  const [threshold, setThreshold] = useState('5.7')
+  const [age, setAge] = useState('18')
+  const [manualMinutes, setManualMinutes] = useState('30')
+  const headingRef = useRef<HTMLHeadingElement | null>(null)
+
+  const load = async () => {
+    try {
+      const s = await request<Status>('status')
+      setStatus(s)
+      if (s.available) setDataset(await request<Dataset>('dataset'))
+      setError('')
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
+  useEffect(() => {
+    load()
+    request<{ tables: SchemaTable[] }>('schemas')
+      .then(d => setSchemas(d.tables))
+      .catch(() => {})
+    const timer = setInterval(load, 2500)
+    return () => clearInterval(timer)
+  }, [])
+
+  // Keyboard shortcut Ctrl/Cmd + K for Command Palette
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen(o => !o)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const navigate = (next: PageId) => {
+    if (next === page) return
+    const apply = () => {
+      setPage(next)
+      setError('')
+      window.scrollTo({ top: 0 })
+    }
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> }
+    }
+    if (doc.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const t = doc.startViewTransition(apply)
+      t.finished.finally(() => headingRef.current?.focus({ preventScroll: true }))
+    } else {
+      apply()
+      requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }))
+    }
+  }
+
+  const startImport = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      await request('import', { folder })
+      setDataset(null)
+      setResult(null)
+      await load()
+      navigate('autopilot')
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const runQuery = async (override?: { mode: string; diagnosis: string; drug: string; threshold: string; age: string }) => {
+    const q = override ?? { mode, diagnosis, drug, threshold, age }
+    setBusy(true)
+    setResult(null)
+    setError('')
+    try {
+      const res = await request<Result>('research', {
+        mode: q.mode,
+        diagnosis: q.diagnosis,
+        drug: q.drug,
+        lab: '4548-4',
+        threshold: q.threshold,
+        min_age: Number(q.age),
+      })
+      setResult(res)
+      const label =
+        q.mode === 'official'
+          ? `official >${q.threshold}%`
+          : q.mode === 'lab'
+            ? `HbA1c >${q.threshold}%`
+            : q.mode === 'drug'
+              ? q.drug || 'drug'
+              : q.diagnosis || 'diagnosis'
+      setHistory(prev => [
+        {
+          id: `${Date.now()}`,
+          mode: q.mode,
+          label: label || modeLabels[q.mode],
+          count: res.count,
+          suppressed: res.suppressed,
+          elapsed_ms: res.elapsed_ms,
+          timestamp: new Date().toISOString(),
+        },
+        ...prev.slice(0, 5),
+      ])
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const runTests = async () => {
+    setLabBusy(true)
+    setError('')
+    try {
+      setLab(await request<Lab>('tests', {}))
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setLabBusy(false)
+    }
+  }
+
+  const runOfficialCohort = () => {
+    navigate('research')
+    runQuery({ mode: 'official', diagnosis: '44054006', drug: 'metformin', threshold: '5.7', age: '18' })
+  }
+
+  const resetOfficial = () => {
+    setMode('official')
+    setDiagnosis('44054006')
+    setDrug('metformin')
+    setThreshold('5.7')
+    setAge('18')
+    setResult(null)
+  }
+
+  const exportEvidence = () => {
+    if (!result) return
+    const payload = {
+      research: result,
+      publication: dataset?.dataset_version === result.dataset_version ? dataset : null,
+      synthetic_tests: lab,
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'clinicavault-aggregate-evidence.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const current = NAV_ITEMS.find(n => n.id === page)!
+  const totalIn = totalSourceRows(dataset)
+
+  return (
+    <div className="app-container">
+      <header className="floating-header">
+        <div className="header-inner">
+          <div className="nav-dock">
+            <a
+              href="#overview"
+              className="dock-brand"
+              onClick={e => {
+                e.preventDefault()
+                navigate('overview')
+              }}
+            >
+              <span className="dock-brand-mark">
+                <BrandMark />
+              </span>
+              <span className="dock-brand-text">
+                <strong>ClinicaVault</strong>
+                <small>{dataset ? `${dataset.rule_version} · Local` : 'Local · Synthetic'}</small>
+              </span>
+            </a>
+
+            <nav className="dock-nav" aria-label="Primary navigation">
+              {NAV_ITEMS.map(item => {
+                const Icon = item.icon
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className="dock-link"
+                    aria-current={page === item.id ? 'page' : undefined}
+                    onClick={() => navigate(item.id)}
+                  >
+                    <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                )
+              })}
+            </nav>
+          </div>
+
+          <div className="action-dock">
+            <button
+              type="button"
+              className="cmd-trigger"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
+            >
+              <Search size={13} aria-hidden="true" />
+              <span>Search…</span>
+              <span className="cmd-kbd">⌘K</span>
+            </button>
+
+            <span
+              className={`status-pill ${status?.running ? 'is-busy' : dataset ? '' : 'is-idle'}`}
+              aria-live="polite"
+            >
+              <span className="status-dot" aria-hidden="true" />
+              {status?.running
+                ? 'Importing…'
+                : dataset
+                  ? `${dataset.dataset_version.slice(0, 8)} · ${totalIn !== null ? fmtShort(totalIn) : 'DuckDB'}`
+                  : 'No dataset'}
+            </span>
+
+            <a className="dock-api-link" href="/api/docs" target="_blank" rel="noreferrer">
+              API Docs
+            </a>
+
+            <Button size="sm" disabled={!dataset || busy || status?.running} onClick={runOfficialCohort}>
+              <Play size={12} /> Run cohort
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="main-content" id="main">
+        {error && (
+          <div className="notice" role="alert">
+            <TriangleAlert size={16} />
+            <span>{error}</span>
+            <div className="notice-actions">
+              <Button variant="outline" size="sm" onClick={load}>
+                Retry
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {status?.error && (
+          <div className="notice" role="alert">
+            <TriangleAlert size={16} />
+            <span>{status.error}</span>
+            <div className="notice-actions">
+              <Button variant="outline" size="sm" onClick={() => navigate('autopilot')}>
+                Review import
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {!status && !error && (
+          <div className="empty-block" role="status">
+            <RefreshCw size={18} className="spin" style={{ margin: '0 auto' }} />
+            <p>Connecting to local clinical service…</p>
+          </div>
+        )}
+
+        {page !== 'overview' && (
+          <header className="inner-header">
+            <div>
+              <h1 className="page-title" ref={headingRef} tabIndex={-1}>
+                {current.title}
+              </h1>
+              <p className="page-sub">{current.subtitle}</p>
+            </div>
+            {dataset && (
+              <span className="badge badge-ok">
+                {dataset.reference_matches ? 'Independent match verified' : 'Dataset published'}
+              </span>
+            )}
+          </header>
+        )}
+
+        {page === 'overview' && (
+          <OverviewPage
+            dataset={dataset}
+            status={status}
+            result={result}
+            onNavigate={navigate}
+            onQuickRun={runOfficialCohort}
+            titleRef={headingRef}
+          />
+        )}
+
+        {page === 'autopilot' && (
+          <AutopilotPage
+            dataset={dataset}
+            status={status}
+            schemas={schemas}
+            folder={folder}
+            busy={busy}
+            onFolderChange={setFolder}
+            onImport={startImport}
+            onNavigate={navigate}
+          />
+        )}
+
+        {page === 'research' && (
+          <ResearchPage
+            dataset={dataset}
+            status={status}
+            result={result}
+            busy={busy}
+            mode={mode}
+            diagnosis={diagnosis}
+            drug={drug}
+            threshold={threshold}
+            age={age}
+            history={history}
+            onModeChange={m => {
+              setMode(m)
+              setResult(null)
+            }}
+            onDiagnosisChange={v => {
+              setDiagnosis(v)
+              setResult(null)
+            }}
+            onDrugChange={v => {
+              setDrug(v)
+              setResult(null)
+            }}
+            onThresholdChange={v => {
+              setThreshold(v)
+              setResult(null)
+            }}
+            onAgeChange={v => {
+              setAge(v)
+              setResult(null)
+            }}
+            onReset={resetOfficial}
+            onRun={() => runQuery()}
+            onExport={exportEvidence}
+            onNavigate={navigate}
+          />
+        )}
+
+        {page === 'privacy' && (
+          <PrivacyLabPage
+            dataset={dataset}
+            lab={lab}
+            labBusy={labBusy}
+            onRunTests={runTests}
+            onNavigate={navigate}
+          />
+        )}
+
+        {page === 'evidence' && (
+          <EvidencePage
+            dataset={dataset}
+            result={result}
+            lab={lab}
+            manualMinutes={manualMinutes}
+            onManualMinutesChange={setManualMinutes}
+            onExport={exportEvidence}
+            onNavigate={navigate}
+          />
+        )}
+      </main>
+
+      <footer className="workspace-footer">
+        <span>ClinicaVault · Local prototype · Synthetic data (MITRE Coherent, CC BY 4.0)</span>
+        <span>127.0.0.1 only · No authentication or regulatory certification</span>
+      </footer>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={navigate}
+        onRunCohort={runOfficialCohort}
+        onRunTests={() => {
+          navigate('privacy')
+          runTests()
+        }}
+        onExport={exportEvidence}
+        canExport={Boolean(result)}
+        hasDataset={Boolean(dataset)}
+      />
+    </div>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+)
