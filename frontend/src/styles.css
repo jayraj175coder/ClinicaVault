@@ -570,33 +570,33 @@ input:disabled {
 
 .flow-track {
   fill: none;
-  stroke: #d7dfe5;
-  stroke-width: 1.8;
+  stroke: #ddd9d0;
+  stroke-width: 1.6;
   stroke-linecap: round;
 }
 
 .flow-dash {
   fill: none;
-  stroke-width: 2.1;
+  stroke-width: 1.9;
   stroke-linecap: round;
-  stroke-dasharray: 7 13;
-  animation: flow-move 1.2s linear infinite;
+  stroke-dasharray: 6 14;
+  animation: flow-move 1.4s linear infinite;
 }
 
 .flow-dash.is-emerald {
-  stroke: #10b981;
+  stroke: var(--teal);
 }
 
 .flow-dash.is-amber {
-  stroke: #e09622;
+  stroke: var(--amber-bar);
 }
 
-.flow-dash.is-cyan {
-  stroke: #0ea5e9;
+.flow-dash.is-slate {
+  stroke: #3c6984;
 }
 
 .flow-dash.is-fast {
-  stroke-width: 2.6;
+  stroke-width: 2.4;
 }
 
 .flow-dim {
