@@ -179,3 +179,36 @@ def test_guard_multistep_and_new_population(tmp_path):
     assert not approve_release(ledger,'v2',people,a-{'0'})
     assert not approve_release(ledger,'v2',people|{'new'},a|{'new'})
     assert approve_release(ledger,'v3',people,a)
+
+
+def test_guard_sandbox_api_blocks_overlap_complement_and_reimport():
+    from fastapi.testclient import TestClient
+    from backend.api import app
+    client = TestClient(app)
+
+    r1 = client.post('/api/guard-sandbox', json={'history': [], 'action': 'query_a'})
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1['approved'] is True and d1['released_count'] == 12
+    assert d1['after_groups'] == [12, 12]
+
+    r2 = client.post('/api/guard-sandbox', json={'history': d1['history'], 'action': 'query_b_overlap'})
+    d2 = r2.json()
+    assert d2['approved'] is False and d2['released_count'] is None
+    assert 1 in d2['candidate_groups'] and d2['after_groups'] == [12, 12]
+
+    r3 = client.post('/api/guard-sandbox', json={'history': d1['history'], 'action': 'query_c_complement'})
+    d3 = r3.json()
+    assert d3['approved'] is False and 1 in d3['candidate_groups']
+
+    r4 = client.post('/api/guard-sandbox', json={'history': d1['history'], 'action': 'query_d_reimport_drop1'})
+    d4 = r4.json()
+    assert d4['approved'] is False and d4['version'] == 'synthetic-v2'
+
+    r5 = client.post('/api/guard-sandbox', json={'history': d1['history'], 'action': 'query_e_repeat_a'})
+    d5 = r5.json()
+    assert d5['approved'] is True and d5['released_count'] == 12
+
+    # Unknown action is rejected without echoing input
+    bad = client.post('/api/guard-sandbox', json={'history': [], 'action': 'sentinel-secret-id'})
+    assert bad.status_code == 422 and 'sentinel-secret-id' not in bad.text
