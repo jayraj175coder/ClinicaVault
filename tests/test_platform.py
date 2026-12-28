@@ -86,9 +86,28 @@ def test_conflicting_parent_rejects_all(tmp_path):
     folder = tmp_path / 'source'
     fixture(folder)
     rewrite(folder / 'patients.csv', lambda r: r.append(['synthetic-0', '1981-01-01']))
-    # Independent source reference cannot safely resolve this ambiguity, so publication must fail.
-    with pytest.raises(ValueError, match='reference disagrees'):
-        ingest(folder, tmp_path / 'state')
+    report = ingest(folder, tmp_path / 'state')
+    assert report['tables']['patients']['reasons']['conflicting_patient_birth'] == 2
+    assert report['tables']['conditions']['reasons']['unknown_patient'] == 1
+    assert report['tables']['medications']['reasons']['unknown_patient'] == 1
+    assert report['tables']['observations']['reasons']['unknown_patient'] == 1
+    assert report['reference_matches'] is True
+    with duckdb.connect(str(tmp_path / 'state' / 'clinical.duckdb'), read_only=True) as db:
+        assert run_query(db, {})['raw_count'] == 11
+
+
+def test_layer1_mismatch_refuses_publication(tmp_path, monkeypatch):
+    import backend.reference as ref
+    folder = tmp_path / 'source'
+    state = tmp_path / 'state'
+    fixture(folder)
+    ingest(folder, state)
+    before = (state / 'clinical.duckdb').read_bytes()
+    monkeypatch.setattr(ref, 'official_reference_members', lambda *a, **kw: {'count': 999, 'members': {'fake'}, 'first_dates': {}})
+    with pytest.raises(ValueError, match='disagrees'):
+        ingest(folder, state)
+    assert (state / 'clinical.duckdb').read_bytes() == before
+    assert (state / 'failed-rejections.json').exists()
 
 
 @pytest.mark.parametrize('mode', ['diagnosis', 'drug', 'lab'])
