@@ -148,7 +148,7 @@ def test_disclosure_guard_blocks_overlapping_and_complementary_releases(tmp_path
     assert client.post('/api/research',json={}).json()['count']==24
     assert client.post('/api/research',json={'threshold':6.0}).json()['count']==12
     result=client.post('/api/research',json={'threshold':6.5}).json()
-    assert result['count'] is None and result['withheld_reason']=='cohort_overlap_or_complement'
+    assert result['count'] is None and result['withheld_reason']=='privacy_policy'
     assert TestClient(api.app).post('/api/research',json={'threshold':6.0}).json()['count']==12
 
 
@@ -164,7 +164,7 @@ def test_cross_version_guard_with_reimport(tmp_path, monkeypatch):
     rewrite(folder / 'observations.csv', lambda rows: rows[1].__setitem__(3,'6'))
     ingest(folder,state)
     changed=TestClient(api.app).post('/api/research',json={'threshold':'6.5'}).json()
-    assert changed['count'] is None and changed['withheld_reason']=='cohort_overlap_or_complement'
+    assert changed['count'] is None and changed['withheld_reason']=='privacy_policy'
     assert 'synthetic-0' not in json.dumps(changed)
 
 
@@ -302,3 +302,14 @@ def test_rules_registry_endpoint_is_non_identifying():
     hba = next(u for u in body['units'] if u['code'] == '4548-4')
     assert hba['canonical_unit'] == '%' and hba['override'] is True
     assert 'subject' not in str(body).lower()
+
+
+def test_invalid_interval_independent_reference(tmp_path):
+    folder = tmp_path / 'source'
+    fixture(folder)
+    rewrite(folder / 'medications.csv', lambda rows: rows[1].__setitem__(2, '2019-12-31'))
+    report = ingest(folder, tmp_path / 'state')
+    assert report['tables']['medications']['reasons']['stop_before_start'] == 1
+    assert report['reference_matches']
+    with duckdb.connect(str(tmp_path / 'state' / 'clinical.duckdb')) as db:
+        assert run_query(db,{})['raw_count'] == 11

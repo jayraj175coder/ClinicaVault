@@ -199,7 +199,9 @@ def research(query: Query):
             version = report['dataset_version'] + ':' + report['rule_version']
             if not approve_release(STATE / 'disclosure.sqlite', version, population, cohort):
                 result.update(safe_count(0))
-                result['withheld_reason'] = 'cohort_overlap_or_complement'
+                result['withheld_reason'] = 'privacy_policy'
+    if result['suppressed']:
+        result['withheld_reason'] = 'privacy_policy'
     return {**result, 'dataset_version': report['dataset_version'], 'rule_version': report['rule_version'],
             'evidence': 'Computed from published normalized tables. No patient-level or intermediate cohort counts returned.',
             'software_version': app.version,
