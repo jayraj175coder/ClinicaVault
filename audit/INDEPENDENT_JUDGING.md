@@ -1,6 +1,6 @@
 # Independent judging audit of checkpoint 49f205c
 
-**Assessment: 79/100.** This is a strict provisional judge score, not the prior self-assessment or an official placement prediction. No competing entries were available to score directly.
+**Historical independent assessment of checkpoint `49f205c`: 79/100.** This report predates newer fixes, date shifting, dry-run and frontend enhancements. It is not a score for the submitted `03e5226` implementation. This is a strict provisional judge score, not the prior self-assessment or an official placement prediction. No competing entries were available to score directly.
 
 ## Evidence and requirements
 

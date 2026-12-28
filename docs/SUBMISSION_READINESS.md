@@ -2,7 +2,7 @@
 
 ## Verdict
 
-**91/100 provisional judge score. Ready for submission as a local hackathon prototype using the supplied synthetic corpus.** This is not a prediction of Top 10 placement. All mandatory challenge capabilities were exercised within the documented supported clinical vocabulary. No production authentication, clinical terminology certification or human review is claimed.
+**Current submission status:** local hackathon prototype evaluated against the official requirements. The historical self-assessment and independent assessment describe different checkpoints and are not official judge scores. The independent checkpoint audit is retained in `audit/INDEPENDENT_JUDGING.md`. All mandatory challenge capabilities were exercised within the documented supported clinical vocabulary. No production authentication, clinical terminology certification or human review is claimed.
 
 ## Mandatory coverage
 
@@ -21,7 +21,7 @@
 | Short demonstration | DEMO.md and five-page browser walkthrough | Verified |
 | One-page design/limits and AI log | SUBMISSION.md, DESIGN.md, AI_USAGE_LOG.md | Verified |
 | Only provided synthetic data; no dataset or secrets in submission | Explicit allowlist packaging with archive verification | Verified |
-| Optional date shifting | Deferred | No optional credit |
+| Optional date shifting | Implemented via `--shift-dates`; synthetic invariance test passes | Full-corpus verification evidence follows below |
 
 ## Measured evidence
 
@@ -46,9 +46,9 @@
 - Numeric precision is fixed at DECIMAL(38,20); unsupported precision/range is rejected. Modified API thresholds entered through JSON numbers remain bounded by the client/server number representation.
 - Independent raw-source verification applies to the official preset; disagreement on malformed relevant source data stops publication and retains failure rejection evidence. Background runs are not durable or multi-user safe.
 - Repeated overlapping aggregate releases can disclose individual differences. Authentication, disclosure budgets, and differential privacy are future work, as the challenge allows. Detailed local pseudonymized records remain sensitive.
-- Optional date shifting and generalized terminology services are omitted. No human clinical review or finalist live call has occurred. Exhaustive interaction and adversarial privacy testing is not claimed.
+- Optional date shifting is implemented within the documented supported calendar range; generalized terminology services are omitted. No human clinical review or finalist live call has occurred. Exhaustive interaction and adversarial privacy testing is not claimed.
 
-## Final strict score
+## Historical development self-assessment (before independent audit)
 
 | Criterion | Marks | Judging rationale |
 |---|---:|---|
@@ -57,7 +57,7 @@
 | Code quality | 18/20 | CLI, reproducible clean test/build and readable backend. Deduct for dense frontend components and background job durability. |
 | Original thinking | 13/15 | Autopilot, TrustLens, Firewall and evidence trail. Deduct for limited independent verification of modified queries and no optional date shift. |
 | Demo and explanation | 13/15 | Five-page responsive journey, verified export, measured outcomes and honest AI log. Deduct for no recorded demo video or human rehearsal. |
-| **Total** | **91/100** | Provisional strict assessment, no official placement guarantee. |
+| **Total** | **91/100** | Historical development estimate only; superseded for submission purposes by the independent audit of its identified checkpoint. |
 
 Sources: supplied Dumroo official two-page challenge, Coherent Data Set (MITRE, CC BY 4.0), current repository and measured audit evidence.
 
@@ -71,6 +71,6 @@ Sources: supplied Dumroo official two-page challenge, Coherent Data Set (MITRE, 
 - Historical membership partition persists across dataset fingerprints and rule versions within the same key/ledger. Legacy per-version partitions are migrated. New subjects enter a separate class; old subjects remain in historical classes.
 - Reimport test: prior released 12-patient cohort, changed observation for one subject, second release withheld. Multi-step test: two overlapping releases form four groups of ten; later singleton split refused. One new subject cannot create a singleton release. Stable repeated cohort across versions permitted.
 - Final regression **23 passed in 9.57 s**; full-store verification returned 66, independent agreement, balanced accounting and **20/20 lab checks**. Latest evidence: verification.json and research-evidence.json.
-- Final provisional score **91/100** (23 correctness, 24 privacy, 18 code, 13 originality, 13 demo). Extra marks reflect tested cross-version persistence, migration and adversarial behavior. No official score or human judging guarantee.
+- Historical development estimate **91/100** (23 correctness, 24 privacy, 18 code, 13 originality, 13 demo). Extra marks reflect tested cross-version persistence, migration and adversarial behavior. No official score or human judging guarantee.
 - Remaining limits: key/ledger continuity is required; old pre-guard releases cannot be retroactively protected. Exact query denial and timing may reveal information. Dataset accounting is operational row-level aggregate evidence and independent stores are outside this guard. No differential privacy or production access control.
 - `docs/final-browser-evidence.json` was later refreshed against the live local API (`GET /api/dataset`, `POST /api/research`, `POST /api/tests`) using the same JSON schema exported by Evidence and Impact: result 66, string threshold `"5.7"`, updated cross-version `overlap_risk` policy text, and 20/20 synthetic checks (API refresh, not a new human click-through).

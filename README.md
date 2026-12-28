@@ -29,6 +29,8 @@ Run the built application:
 
 Open [the local app](http://127.0.0.1:8000). The API docs are at [local API documentation](http://127.0.0.1:8000/api/docs). The frontend build must exist before the service starts. For frontend development, run `npm.cmd run dev` from `frontend` and keep the backend running separately; Vite proxies `/api` to port 8000.
 
+Optional CLI flags: `--shift-dates` applies deterministic patient-consistent date shifts, and `--dry-run` validates without replacing the published database. For the supported calendar range, verification and limitations, see [date shifting evidence](docs/DATE_SHIFT_VERIFICATION.md).
+
 The Data Autopilot screen accepts an absolute local folder. Leaving it empty selects `data/source/coherent-clinical-data-csv`. Folder import runs in the background and publishes only after independent verification. No raw patient values are previewed or uploaded to a remote service.
 
 ## Verification

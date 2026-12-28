@@ -1,0 +1,128 @@
+{
+  "source_commit": "03e5226675d27241a3d92df69a213fec36c80075",
+  "raw_independent_count": 66,
+  "metformin_codes": [
+    "860975"
+  ],
+  "patients_matched": 3539,
+  "zero_shifts": 0,
+  "non_1461_multiple_shifts": 0,
+  "distinct_offsets": 14,
+  "table_comparisons": {
+    "patients": {
+      "plain_rows": 3539,
+      "shifted_rows": 3539,
+      "missing_after_expected_shift": 0,
+      "unexpected_after_expected_shift": 0
+    },
+    "conditions": {
+      "plain_rows": 35874,
+      "shifted_rows": 35874,
+      "missing_after_expected_shift": 0,
+      "unexpected_after_expected_shift": 0
+    },
+    "medications": {
+      "plain_rows": 371046,
+      "shifted_rows": 371046,
+      "missing_after_expected_shift": 0,
+      "unexpected_after_expected_shift": 0
+    },
+    "observations": {
+      "plain_rows": 1464148,
+      "shifted_rows": 1464148,
+      "missing_after_expected_shift": 0,
+      "unexpected_after_expected_shift": 0
+    }
+  },
+  "plain_independent_count": 66,
+  "shifted_independent_count": 66,
+  "same_exact_cohort": true,
+  "plain_metadata": {
+    "dataset_version": "aec1a103d0106f77",
+    "rule_version": "calendar-v1.4",
+    "date_shifted": false,
+    "reference_matches": true,
+    "elapsed_seconds": 176.316,
+    "tables": {
+      "patients": {
+        "input": 3539,
+        "accepted": 3539,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 35874,
+        "accepted": 35874,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 371210,
+        "accepted": 371046,
+        "rejected": 70,
+        "duplicates": 94,
+        "reasons": {
+          "normalized_duplicate": 94,
+          "stop_before_start": 70
+        }
+      },
+      "observations": {
+        "input": 1480409,
+        "accepted": 1464148,
+        "rejected": 14680,
+        "duplicates": 1581,
+        "reasons": {
+          "incompatible_unit": 14680,
+          "normalized_duplicate": 1581
+        }
+      }
+    }
+  },
+  "shifted_metadata": {
+    "dataset_version": "aec1a103d0106f77",
+    "rule_version": "calendar-v1.4",
+    "date_shifted": true,
+    "reference_matches": true,
+    "elapsed_seconds": 165.95,
+    "tables": {
+      "patients": {
+        "input": 3539,
+        "accepted": 3539,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "conditions": {
+        "input": 35874,
+        "accepted": 35874,
+        "rejected": 0,
+        "duplicates": 0,
+        "reasons": {}
+      },
+      "medications": {
+        "input": 371210,
+        "accepted": 371046,
+        "rejected": 70,
+        "duplicates": 94,
+        "reasons": {
+          "normalized_duplicate": 94,
+          "stop_before_start": 70
+        }
+      },
+      "observations": {
+        "input": 1480409,
+        "accepted": 1464148,
+        "rejected": 14680,
+        "duplicates": 1581,
+        "reasons": {
+          "incompatible_unit": 14680,
+          "normalized_duplicate": 1581
+        }
+      }
+    }
+  },
+  "all_four_multisets_match": true,
+  "accounting_matches": true
+}
