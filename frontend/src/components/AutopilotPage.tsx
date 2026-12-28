@@ -203,6 +203,25 @@ export function AutopilotPage({
             })}
           </div>
 
+          {dataset?.gates && dataset.gates.length > 0 && (
+            <div className="sheet-pad" style={{ borderTop: '1px solid var(--line)', paddingTop: 14, paddingBottom: 14 }}>
+              <div className="mono" style={{ fontSize: 10.5, color: 'var(--ink-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
+                Publication gates · active version {dataset.dataset_version}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {dataset.gates.map(g => (
+                  <span
+                    key={g.id}
+                    className={`badge ${g.status === 'passed' ? 'badge-ok' : 'badge-neutral'}`}
+                  >
+                    {g.status === 'passed' ? '✓ ' : ''}{g.label}
+                    {g.status === 'skipped_dry_run' ? ' (dry-run)' : ''}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {schemas && schemas.length > 0 && (
             <details className="cv-details">
               <summary>View required CSV schemas &amp; foreign-key contract (4 files)</summary>
@@ -237,6 +256,7 @@ export function AutopilotPage({
           {dataset && (
             <span className="badge badge-accent">
               {dataset.mapping_count} vocabulary mappings · {dataset.rule_version}
+              {dataset.unit_conversions ? ` · ${dataset.unit_conversions.toLocaleString()} exact conversions` : ''}
             </span>
           )}
         </div>

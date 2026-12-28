@@ -126,6 +126,16 @@ export function ResearchPage({
     }
   }
 
+  const downloadCertificate = () => {
+    if (!result?.certificate) return
+    const url = URL.createObjectURL(new Blob([JSON.stringify(result.certificate, null, 2)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `clinicavault-certificate-${result.certificate.certificate_id.slice(0, 8)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const diagActive = mode === 'official' || mode === 'diagnosis'
   const drugActive = mode === 'official' || mode === 'drug'
   const ageActive = mode === 'official'
@@ -328,7 +338,7 @@ export function ResearchPage({
         {result ? (
           <>
             <div className="result-figure-wrap">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span className={`badge ${result.suppressed ? 'badge-warn' : 'badge-ok'}`}>
                   {result.suppressed ? (
                     'Privacy withheld'
@@ -336,13 +346,24 @@ export function ResearchPage({
                     <>
                       <CheckCircle2 size={11} /> Verified cohort
                     </>
+                  ) : result.layer2_verified ? (
+                    <>
+                      <CheckCircle2 size={11} /> Layer 2 verified
+                    </>
                   ) : (
                     'Aggregate released'
                   )}
                 </span>
-                <Button variant="outline" size="sm" onClick={onExport}>
-                  <FileText size={12} /> Export JSON
-                </Button>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {result.certificate && (
+                    <Button variant="outline" size="sm" onClick={downloadCertificate}>
+                      <FileText size={12} /> Certificate
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={onExport}>
+                    <FileText size={12} /> JSON
+                  </Button>
+                </div>
               </div>
               <div className={`result-figure ${result.suppressed ? 'is-suppressed' : ''}`}>
                 {result.suppressed ? 'Withheld' : result.count?.toLocaleString()}
@@ -372,15 +393,23 @@ export function ResearchPage({
                 <dd>{String(result.definition.threshold ?? '—')}%</dd>
               </div>
               <div className="result-meta-cell full">
-                <dt>Independent raw-CSV check</dt>
+                <dt>Dual verification</dt>
                 <dd>
-                  {result.reference_matches === null
-                    ? 'Applies to official preset only'
-                    : result.reference_matches
-                      ? 'Exact match with separate Python calculation'
-                      : 'Disagreement detected'}
+                  {result.reference_matches === true
+                    ? 'Layer 1 (raw CSV) + Layer 2 (SQL↔Python) exact match'
+                    : result.layer2_verified
+                      ? 'Layer 2 (SQL↔Python membership) exact match'
+                      : 'Layer 1 applies to official preset only'}
+                  {result.verification_ms !== undefined ? ` · verify ${result.verification_ms.toFixed(1)} ms` : ''}
+                  {result.privacy_ms !== undefined ? ` · guard ${result.privacy_ms.toFixed(1)} ms` : ''}
                 </dd>
               </div>
+              {result.certificate && (
+                <div className="result-meta-cell full">
+                  <dt>Certificate SHA-256</dt>
+                  <dd style={{ fontSize: 10.5 }}>{result.certificate.certificate_sha256}</dd>
+                </div>
+              )}
             </dl>
 
             <details className="cv-details">

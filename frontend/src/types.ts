@@ -8,6 +8,52 @@ export type TableAccounting = Record<'input' | 'accepted' | 'rejected' | 'duplic
   reasons: Record<string, Count>
 }
 
+export type PublicationGate = {
+  id: string
+  label: string
+  status: string
+}
+
+export type Certificate = {
+  schema_version: string
+  certificate_id: string
+  issued_at_utc: string
+  dataset_version: string
+  dataset_fingerprint: string
+  certificate_sha256: string
+  privacy_decision: { decision: string; policy: string; reason: string }
+  independent_verification: { layer1_raw_csv_membership: boolean | null; layer2_sql_vs_python_membership: boolean }
+  [key: string]: unknown
+}
+
+export type BenchmarkRun = {
+  label: string
+  total_rows: number
+  accepted_rows: number
+  rejected_rows: number
+  duplicate_rows: number
+  unit_conversions: number
+  ingest_wall_seconds: number
+  rows_per_second: number
+  peak_python_memory_mb: number
+  layer1_raw_csv_ms: number
+  layer1_sql_check_ms: number
+  query_repeats: number
+  query_sql_median_ms: number
+  query_sql_p95_ms: number
+  layer2_verify_median_ms: number
+  privacy_guard_median_ms: number
+  reference_matches: boolean
+}
+
+export type BenchmarksPayload = {
+  available: boolean
+  generated_at_utc?: string
+  environment?: { os: string; cpu_count: number; python: string; duckdb: string }
+  methodology?: string
+  runs: BenchmarkRun[]
+}
+
 export type Dataset = {
   dataset_version: string
   rule_version: string
@@ -17,6 +63,14 @@ export type Dataset = {
   published: boolean
   date_shifted?: boolean
   dry_run?: boolean
+  unit_conversions?: number
+  gates?: PublicationGate[]
+  layer1_verification?: {
+    exact_membership_match: boolean
+    first_metformin_date_match: boolean
+    raw_csv_ms: number
+    sql_check_ms: number
+  } | null
   tables: Record<string, TableAccounting>
   stages: { name: string; elapsed_seconds: number }[]
 }
@@ -30,6 +84,9 @@ export type Status = {
   minimum_cohort: number
   rule_version: string
   dry_run_result?: Dataset | null
+  active_dataset_version?: string
+  active_rule_version?: string
+  active_date_shifted?: boolean
 }
 
 export type RuleRegistry = {
@@ -49,6 +106,11 @@ export type Result = {
   dataset_version: string
   rule_version: string
   reference_matches: boolean | null
+  layer2_verified?: boolean
+  verification_ms?: number
+  privacy_ms?: number
+  withheld_reason?: string
+  certificate?: Certificate
   definition: Record<string, unknown>
   sql: string
   parameters: unknown[]

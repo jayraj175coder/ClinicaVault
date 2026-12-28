@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, CheckCircle2, Copy, FileText, Play, Printer } from 'lucide-react'
 import { Button } from './ui/button'
-import { type Dataset, type Lab, type PageId, type Result, totalSourceRows } from '../types'
+import { type BenchmarksPayload, type Dataset, type Lab, type PageId, type Result, totalSourceRows } from '../types'
 
 type Props = {
   dataset: Dataset | null
@@ -23,6 +23,16 @@ export function EvidencePage({
   onNavigate,
 }: Props) {
   const [copiedSummary, setCopiedSummary] = useState(false)
+  const [benchmarks, setBenchmarks] = useState<BenchmarksPayload | null>(null)
+
+  useEffect(() => {
+    fetch('/api/benchmarks')
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (d) setBenchmarks(d)
+      })
+      .catch(() => {})
+  }, [])
   const totalIn = totalSourceRows(dataset)
   const throughput =
     dataset && totalIn !== null && dataset.elapsed_seconds > 0
@@ -124,7 +134,9 @@ export function EvidencePage({
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <CheckCircle2 size={13} style={{ color: 'var(--ok)' }} /> No patient identifiers or raw CSV values included in export
                 </span>
-                <span>{lab ? `${lab.passed}/${lab.total} lab checks attached` : 'Run Privacy Lab to attach synthetic checks'}</span>
+                <span className="mono" style={{ fontSize: 11 }}>
+                  Verify offline: python -m backend.verify_certificate &lt;cert.json&gt;
+                </span>
               </div>
             </>
           ) : (
@@ -136,6 +148,69 @@ export function EvidencePage({
                   <Play size={12} /> Open Research Studio
                 </Button>
               </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <div>
+            <h2 className="section-title">Scalability &amp; performance benchmarks</h2>
+            <p className="section-sub">
+              Measured wall-clock time, throughput, peak Python memory, query latency and overhead across real stress fixtures
+            </p>
+          </div>
+          {benchmarks?.environment && (
+            <span className="badge badge-neutral">
+              Python {benchmarks.environment.python} · DuckDB {benchmarks.environment.duckdb} · {benchmarks.environment.cpu_count} CPUs
+            </span>
+          )}
+        </div>
+        <div className="sheet">
+          {benchmarks?.available && benchmarks.runs.length > 0 ? (
+            <>
+              <div className="table-wrapper" tabIndex={0} role="region" aria-label="Scalability benchmarks table">
+                <table className="data-table stackable">
+                  <thead>
+                    <tr>
+                      <th>Dataset Tier</th>
+                      <th className="num">Rows</th>
+                      <th className="num">Wall Time</th>
+                      <th className="num">Rows / s</th>
+                      <th className="num">Peak RSS</th>
+                      <th className="num">SQL Med / p95</th>
+                      <th className="num">L2 Verify</th>
+                      <th className="num">Guard</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {benchmarks.runs.map(run => (
+                      <tr key={run.label}>
+                        <th>{run.label}</th>
+                        <td className="num" data-label="Rows">{run.total_rows.toLocaleString()}</td>
+                        <td className="num" data-label="Wall Time">{run.ingest_wall_seconds.toFixed(1)} s</td>
+                        <td className="num" data-label="Rows / s">{Math.round(run.rows_per_second).toLocaleString()}</td>
+                        <td className="num" data-label="Peak RSS">
+                          {run.peak_python_memory_mb > 0 ? `${run.peak_python_memory_mb.toFixed(1)} MB` : 'n/a'}
+                        </td>
+                        <td className="num" data-label="SQL Med / p95">
+                          {run.query_sql_median_ms.toFixed(1)} / {run.query_sql_p95_ms.toFixed(1)} ms
+                        </td>
+                        <td className="num" data-label="L2 Verify">{run.layer2_verify_median_ms.toFixed(1)} ms</td>
+                        <td className="num" data-label="Guard">{run.privacy_guard_median_ms.toFixed(1)} ms</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="sheet-foot">
+                <span>{benchmarks.methodology}</span>
+              </div>
+            </>
+          ) : (
+            <div className="empty-block">
+              <p>No benchmark run recorded yet. Run <code>python scripts/benchmark.py</code> to generate real measurements.</p>
             </div>
           )}
         </div>

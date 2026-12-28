@@ -371,7 +371,12 @@ function App() {
         {status?.error && (
           <div className="notice" role="alert">
             <TriangleAlert size={16} />
-            <span>{status.error}</span>
+            <span>
+              {status.error}
+              {status.active_dataset_version
+                ? ` Active version preserved: ${status.active_dataset_version}.`
+                : ''}
+            </span>
             <div className="notice-actions">
               <Button variant="outline" size="sm" onClick={() => navigate('autopilot')}>
                 Review import
